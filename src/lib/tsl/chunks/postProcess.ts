@@ -293,6 +293,3 @@ export const applyPostProcess = Fn(
     return color;
   },
 );
-
-// ─── Sticker (placeholder – requires texture sampler nodes) ───
-// Sticker composition will be handled in the builder when texture support is wired.

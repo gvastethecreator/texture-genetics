@@ -1,47 +1,9 @@
 import { vi } from "vitest";
 import { AppState } from "../core/types/types";
-import { DEFAULTS } from "../core/constants";
+import { createDefaultAppState } from "../core/state/defaultState";
 
-/**
- * Creates a full mock AppState based on DEFAULTS for testing.
- */
 export const mockAppState = (overrides?: Partial<AppState>): AppState => ({
-  resolution: DEFAULTS.RESOLUTION,
-  textureType: DEFAULTS.TEXTURE_TYPE,
-  geometry: DEFAULTS.GEOMETRY,
-  geometryConfig: { ...DEFAULTS.GEOMETRY_CONFIG },
-  viewMode: DEFAULTS.VIEW_MODE,
-  animate: DEFAULTS.ANIMATE,
-  time: DEFAULTS.TIME,
-  isFullscreen: false,
-  tilingPreview: false,
-  tileMode: DEFAULTS.TILE_MODE,
-  gridOverlay: false,
-  isSettingsOpen: false,
-  isCodeOpen: false,
-  isShortcutsOpen: false,
-  params: { ...DEFAULTS.PARAMS },
-  paramAnimations: { ...DEFAULTS.PARAM_ANIMATIONS },
-  blending: { ...DEFAULTS.BLENDING },
-  baseTexture: { ...DEFAULTS.BASE_TEXTURE },
-  sticker: { ...DEFAULTS.STICKER },
-  transform: { ...DEFAULTS.TRANSFORM },
-  symmetry: { ...DEFAULTS.SYMMETRY },
-  tiling: { ...DEFAULTS.TILING },
-  postProcess: { ...DEFAULTS.POST_PROCESS },
-  normalMap: { ...DEFAULTS.NORMAL_MAP },
-  displacement: { ...DEFAULTS.DISPLACEMENT },
-  ao: { ...DEFAULTS.AO },
-  colorBalance: { ...DEFAULTS.COLOR_BALANCE },
-  imageAlpha: { ...DEFAULTS.IMAGE_ALPHA },
-  spriteSheet: { ...DEFAULTS.SPRITE_SHEET },
-  mouse: { ...DEFAULTS.MOUSE },
-  environment: { ...DEFAULTS.ENVIRONMENT },
-  settings: { ...DEFAULTS.SETTINGS },
-  camera: { ...DEFAULTS.CAMERA },
-  customModel: DEFAULTS.CUSTOM_MODEL,
-  svg: { ...DEFAULTS.SVG },
-  text: { ...DEFAULTS.TEXT },
+  ...createDefaultAppState(),
   ...overrides,
 });
 

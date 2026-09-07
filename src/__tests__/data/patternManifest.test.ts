@@ -24,6 +24,10 @@ describe("pattern manifest", () => {
   it("covers every enum value exactly once in stable declaration order", () => {
     const types = Object.values(TextureType);
 
+    expect(buildPatternManifest(validSources)).toEqual(PATTERN_MANIFEST);
+    expect(Object.values(TEXTURE_CATEGORIES).flatMap((category) => category.types)).toHaveLength(
+      types.length,
+    );
     expect(PATTERN_MANIFEST.map((entry) => entry.type)).toEqual(types);
     expect(new Set(PATTERN_MANIFEST.map((entry) => entry.type))).toHaveLength(types.length);
     expect(PATTERN_CATEGORIES.flatMap((category) => category.types)).toHaveLength(types.length);

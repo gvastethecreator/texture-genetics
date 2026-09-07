@@ -1,7 +1,7 @@
 {
-  "source_commit": "f309ccc4cde8d6eed8be8a82d49abf266a1bbc98",
+  "source_commit": "3840edc6091732e83274cd00702d6d88e9bd50b0",
   "working_tree_dirty": true,
-  "generated_at": "2026-09-05T06:00:00Z",
+  "generated_at": "2026-09-06T22:22:01Z",
   "scanned_scope": [
     "."
   ],
@@ -41,13 +41,13 @@
       "id": ".github",
       "path": ".github",
       "file_count": 7,
-      "fingerprint": "b72b72047a5ea40578f792b50dab429bb75a5ec9b7bd5466c32adeb56817912b"
+      "fingerprint": "19cefee379bb1d1956e1a665f0752114bfb55f198dc58530c685e7cd3f36b291"
     },
     {
       "id": "docs",
       "path": "docs",
       "file_count": 6,
-      "fingerprint": "c7d9438f15bf784d069b400e640177a5c97fb919e817ccd28235ff5e1e083685"
+      "fingerprint": "fec3548aefab8b6f77ad9d444a812bff5c48a414618e40538bfaa45ee9ac3ea8"
     },
     {
       "id": "public",
@@ -64,8 +64,8 @@
     {
       "id": "src",
       "path": "src",
-      "file_count": 231,
-      "fingerprint": "93636f15c30f0af681b97c5fac969dbd96cd225bfbfc919d928d283635baf265"
+      "file_count": 252,
+      "fingerprint": "8a840c70e1e00a7c3265cbd2c3c0353416be9730b95234a23d214fe467178205"
     }
   ]
 }

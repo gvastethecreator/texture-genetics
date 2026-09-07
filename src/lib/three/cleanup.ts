@@ -24,14 +24,7 @@ type DisposableNode = THREE.Object3D & {
 type MaterialWithTextureSlots = THREE.Material &
   Partial<Record<(typeof STANDARD_MAP_KEYS)[number], THREE.Texture | null>>;
 
-/**
- * 🧹 2025 ELITE DISPOSAL UTILITY
- * Recursively cleans a generic Object3D graph, handling:
- * - Geometries
- * - Standard Materials & Textures
- * - ShaderMaterial Uniform Textures
- * - RenderTargets (FBOs)
- */
+/** Disposes geometries, materials, and their map and uniform textures in the graph. */
 export const disposeRoot = (node: THREE.Object3D | null) => {
   if (!node) return;
 

@@ -1,7 +1,7 @@
 # Code map · texture-genetics
 
-generated: 2026-09-05T06:00:00Z
-commit: f309ccc4cde8
+generated: 2026-09-06T22:22:01Z
+commit: 3840edc60917
 scope: .
 
 counts: 13 nodes · 27 edges · 0 flows · 0 unknown
@@ -41,31 +41,31 @@ counts: 13 nodes · 27 edges · 0 flows · 0 unknown
 - `src-core` · `src/core` · service · Src
   callers: src (imports), src-data (imports), src-features (imports), src-lib (imports), src-shared (imports)
   callees: external-dependencies (imports), src-data (imports), src-shared (imports)
-  tests: src/__tests__/core/commands.test.ts, src/__tests__/core/state/presetFile.test.ts, src/__tests__/core/state/useHistoryStack.test.ts, src/__tests__/core/state/usePresetManager.test.ts, src/__tests__/core/state/useStorage.test.ts
+  tests: src/__tests__/core/commands.test.ts, src/__tests__/core/state/documentPersistence.test.ts, src/__tests__/core/state/historyBlobUndo.test.ts, src/__tests__/core/state/historySnapshot.test.ts, src/__tests__/core/state/mergeEditorDocument.test.ts
   entry: src/core/commands.ts:ShortcutCommandId
 
 - `src-data` · `src/data` · module · Src
   callers: src-core (imports), src-features (imports)
   callees: external-dependencies (imports), src-core (imports), src-lib (imports)
-  tests: src/__tests__/data/patternManifest.test.ts, src/__tests__/lib/patternRegistry.test.ts, src/__tests__/shared/utils/fileLoaders.test.ts
+  tests: src/__tests__/data/patternManifest.test.ts, src/__tests__/shared/utils/fileLoaders.test.ts
   entry: src/data/patternManifest.ts:buildPatternManifest
 
 - `src-features` · `src/features` · module · Src
   callers: src (imports)
   callees: external-dependencies (imports), src (imports), src-core (imports), src-data (imports), src-lib (imports), src-shared (imports)
-  tests: src/__tests__/features/Header.test.tsx, src/__tests__/features/StatusBar.test.tsx, src/__tests__/features/export/browserFiles.test.ts, src/__tests__/features/export/exportAssets.test.ts, src/__tests__/features/export/finalization.test.ts
+  tests: src/__tests__/features/Header.test.tsx, src/__tests__/features/PatternLibrary.test.tsx, src/__tests__/features/StatusBar.test.tsx, src/__tests__/features/export/browserFiles.test.ts, src/__tests__/features/export/exportAssets.test.ts
   entry: src/features/controls-panel/Controls.tsx:LeftControlsProps
 
 - `src-lib` · `src/lib` · module · Src
   callers: src (imports), src-data (imports), src-features (imports)
   callees: external-dependencies (imports), src-core (imports)
-  tests: src/__tests__/data/patternManifest.test.ts, src/__tests__/lib/patternRegistry.test.ts, src/__tests__/lib/rendering/stateProjection.test.ts, src/__tests__/lib/three/geometryFactory.test.ts, src/__tests__/lib/three/modelLoader.test.ts
+  tests: src/__tests__/data/patternManifest.test.ts, src/__tests__/lib/rendering/stateProjection.test.ts, src/__tests__/lib/three/geometryFactory.test.ts, src/__tests__/lib/three/modelLoader.test.ts, src/__tests__/lib/tsl/uniformDomains.test.ts
   entry: src/lib/glsl/glslChunks.ts:HEADER
 
 - `src-shared` · `src/shared` · module · Src
   callers: src (imports), src-core (imports), src-features (imports)
   callees: external-dependencies (imports), src-core (imports)
-  tests: src/__tests__/setup.ts, src/__tests__/shared/ErrorBoundary.test.tsx, src/__tests__/shared/animationUtils.test.ts, src/__tests__/shared/hooks/useModalFocus.test.tsx, src/__tests__/shared/hooks/useTextureResource.test.ts
+  tests: src/__tests__/core/state/historyBlobUndo.test.ts, src/__tests__/setup.ts, src/__tests__/shared/ErrorBoundary.test.tsx, src/__tests__/shared/animationUtils.test.ts, src/__tests__/shared/hooks/useModalFocus.test.tsx
   entry: src/shared/components/ErrorBoundary.tsx:ErrorBoundary
 
 - `src-types` · `src/types` · module · Src

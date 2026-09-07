@@ -9,8 +9,6 @@ import { cloneHistorySnapshot } from "./historySnapshot";
 
 const MAX_HISTORY_SIZE = 30;
 
-const cloneState = (state: AppState): AppState => cloneHistorySnapshot(state);
-
 type HistoryStack = { entries: AppState[]; index: number };
 
 const emptyStack = (): HistoryStack => ({ entries: [], index: -1 });
@@ -21,7 +19,7 @@ export const useHistoryStack = () => {
   stackRef.current = stack;
 
   const pushToHistory = useCallback((newState: AppState) => {
-    const snapshot = cloneState(newState);
+    const snapshot = cloneHistorySnapshot(newState);
     const prev = stackRef.current;
     const discarded: AppState[] =
       prev.index < prev.entries.length - 1 ? prev.entries.slice(prev.index + 1) : [];
@@ -58,12 +56,14 @@ export const useHistoryStack = () => {
 
   const getPrevious = useCallback(() => {
     const { entries, index } = stackRef.current;
-    return index > 0 ? cloneState(entries[index - 1]) : null;
+    return index > 0 ? cloneHistorySnapshot(entries[index - 1]) : null;
   }, []);
 
   const getNext = useCallback(() => {
     const { entries, index } = stackRef.current;
-    return index >= 0 && index < entries.length - 1 ? cloneState(entries[index + 1]) : null;
+    return index >= 0 && index < entries.length - 1
+      ? cloneHistorySnapshot(entries[index + 1])
+      : null;
   }, []);
 
   const history = useMemo(

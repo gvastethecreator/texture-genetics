@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-09-05T06:00:00Z",
-  "generated_from_commit": "f309ccc4cde8d6eed8be8a82d49abf266a1bbc98",
+  "generated_at": "2026-09-06T22:22:01Z",
+  "generated_from_commit": "3840edc6091732e83274cd00702d6d88e9bd50b0",
   "scope": [
     "."
   ],
@@ -206,10 +206,10 @@
       ],
       "tests": [
         "src/__tests__/core/commands.test.ts",
-        "src/__tests__/core/state/presetFile.test.ts",
-        "src/__tests__/core/state/useHistoryStack.test.ts",
-        "src/__tests__/core/state/usePresetManager.test.ts",
-        "src/__tests__/core/state/useStorage.test.ts"
+        "src/__tests__/core/state/documentPersistence.test.ts",
+        "src/__tests__/core/state/historyBlobUndo.test.ts",
+        "src/__tests__/core/state/historySnapshot.test.ts",
+        "src/__tests__/core/state/mergeEditorDocument.test.ts"
       ],
       "callers": [
         {
@@ -267,7 +267,6 @@
       ],
       "tests": [
         "src/__tests__/data/patternManifest.test.ts",
-        "src/__tests__/lib/patternRegistry.test.ts",
         "src/__tests__/shared/utils/fileLoaders.test.ts"
       ],
       "callers": [
@@ -314,10 +313,10 @@
       ],
       "tests": [
         "src/__tests__/features/Header.test.tsx",
+        "src/__tests__/features/PatternLibrary.test.tsx",
         "src/__tests__/features/StatusBar.test.tsx",
         "src/__tests__/features/export/browserFiles.test.ts",
-        "src/__tests__/features/export/exportAssets.test.ts",
-        "src/__tests__/features/export/finalization.test.ts"
+        "src/__tests__/features/export/exportAssets.test.ts"
       ],
       "callers": [
         {
@@ -371,10 +370,10 @@
       ],
       "tests": [
         "src/__tests__/data/patternManifest.test.ts",
-        "src/__tests__/lib/patternRegistry.test.ts",
         "src/__tests__/lib/rendering/stateProjection.test.ts",
         "src/__tests__/lib/three/geometryFactory.test.ts",
-        "src/__tests__/lib/three/modelLoader.test.ts"
+        "src/__tests__/lib/three/modelLoader.test.ts",
+        "src/__tests__/lib/tsl/uniformDomains.test.ts"
       ],
       "callers": [
         {
@@ -419,11 +418,11 @@
         "src/shared/components/ErrorBoundary.tsx:ErrorBoundary"
       ],
       "tests": [
+        "src/__tests__/core/state/historyBlobUndo.test.ts",
         "src/__tests__/setup.ts",
         "src/__tests__/shared/ErrorBoundary.test.tsx",
         "src/__tests__/shared/animationUtils.test.ts",
-        "src/__tests__/shared/hooks/useModalFocus.test.tsx",
-        "src/__tests__/shared/hooks/useTextureResource.test.ts"
+        "src/__tests__/shared/hooks/useModalFocus.test.tsx"
       ],
       "callers": [
         {
@@ -650,7 +649,7 @@
           },
           {
             "path": "src/App.tsx",
-            "symbol": "./features/settings-modal/SettingsModal"
+            "symbol": "./features/workbench/WorkbenchLayout"
           }
         ]
       }

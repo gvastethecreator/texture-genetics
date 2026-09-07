@@ -38,15 +38,3 @@ export const classifyUserFile = (file: File): IngestKind => {
 export const readFileAsDataUrl = (file: File): Promise<string> => readFile(file, "readAsDataURL");
 
 export const readTextFile = (file: File): Promise<string> => readFile(file, "readAsText");
-
-export const loadImageFromSource = (src: string): Promise<HTMLImageElement> =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-
-    image.addEventListener("load", () => resolve(image), { once: true });
-    image.addEventListener("error", () => reject(new Error("Failed to decode uploaded image.")), {
-      once: true,
-    });
-
-    image.src = src;
-  });

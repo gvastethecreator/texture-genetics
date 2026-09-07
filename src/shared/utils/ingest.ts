@@ -23,9 +23,6 @@ export type IngestOutcome =
       toast: IngestToast;
     };
 
-const createAssetUrl = (file: File, createObjectURL: (blob: Blob) => string): string =>
-  createObjectURL(file);
-
 export const ingestUserFile = (
   file: File,
   current: AppState,
@@ -59,7 +56,7 @@ export const ingestUserFile = (
     };
   }
 
-  const url = createAssetUrl(file, createObjectURL);
+  const url = createObjectURL(file);
 
   if (kind === "model") {
     return {

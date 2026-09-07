@@ -39,7 +39,7 @@ confirms heavy exporters remain deferred. `preview` serves the built app on port
 
 The cleanup command removes these generated paths:
 
-- `node_modules/`
+- `node_modules/.vite/`
 - `dist/`
 - `coverage/`
 - `logs/*.log`
