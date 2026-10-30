@@ -82,19 +82,8 @@ function buildFragmentGraph(u: TslUniforms, state: AppState, textures: TslTextur
   const hasBaseTexture = !!(state.baseTexture?.enabled && baseTexture);
   const hasStickerTexture = !!(state.sticker?.enabled && stickerTexture);
 
-  const baseOpacity = state.baseTexture?.opacity ?? 1.0;
-  const baseBlendMode = state.baseTexture?.blendMode ?? 0;
+  // Only the effect type changes graph structure; layer values stay live uniforms.
   const baseEffect = state.baseTexture?.effectType ?? 0;
-  const baseEffectStrength = state.baseTexture?.effectStrength ?? 0.5;
-
-  const stickerBlendMode = state.sticker?.blendMode ?? 0;
-  const stickerOpacity = state.sticker?.opacity ?? 1.0;
-  const stickerScale = Math.max(0.01, state.sticker?.scale ?? 1.0);
-  const stickerRotation = (state.sticker?.rotation ?? 0) * (Math.PI / 180);
-  const stickerPosX = state.sticker?.posX ?? 0;
-  const stickerPosY = state.sticker?.posY ?? 0;
-  const stickerUseColor = !!state.sticker?.useColor;
-  const stickerTint = new THREE.Color(state.sticker?.color ?? "#ffffff");
 
   // Fallback magenta if pattern not registered
   if (!mainFn) {
@@ -173,29 +162,29 @@ function buildFragmentGraph(u: TslUniforms, state: AppState, textures: TslTextur
       const baseTexUV = vec2(baseUvNode).toVar();
 
       if (baseEffect === 1) {
-        baseTexUV.addAssign(vec2(n, n).mul(baseEffectStrength).mul(0.1));
+        baseTexUV.addAssign(vec2(n, n).mul(u.u_baseEffectStrength).mul(0.1));
       }
 
       if (baseEffect === 4) {
         baseTexUV.addAssign(
           sin(baseTexUV.mul(10.0).add(n.mul(10.0)))
             .mul(0.01)
-            .mul(baseEffectStrength),
+            .mul(u.u_baseEffectStrength),
         );
       }
 
       const baseSample = texture(baseTexture, baseTexUV);
       const baseColor = vec3(baseSample.x, baseSample.y, baseSample.z);
-      const blendedBase = applyBlendModeVec3(baseColor, col, baseBlendMode);
-      col.assign(mix(baseColor, blendedBase, baseOpacity));
+      const blendedBase = applyBlendModeVec3(baseColor, col, u.u_baseBlendMode);
+      col.assign(mix(baseColor, blendedBase, u.u_baseOpacity));
     }
 
     // ── Sticker Layer ──
     if (hasStickerTexture && stickerTexture) {
       const stickerUV = vec2(baseUvNode).sub(0.5).toVar();
-      stickerUV.subAssign(vec2(stickerPosX, stickerPosY).mul(0.5));
-      stickerUV.assign(rotate2d(-stickerRotation).mul(stickerUV));
-      stickerUV.divAssign(stickerScale);
+      stickerUV.subAssign(vec2(u.u_stickerPos).mul(0.5));
+      stickerUV.assign(rotate2d(u.u_stickerRot.negate()).mul(stickerUV));
+      stickerUV.divAssign(u.u_stickerScale);
       stickerUV.addAssign(0.5);
 
       const stickerInBounds = step(0.0, stickerUV.x)
@@ -206,12 +195,12 @@ function buildFragmentGraph(u: TslUniforms, state: AppState, textures: TslTextur
       const stickerSample = texture(stickerTexture, stickerUV);
       const stickerColor = vec3(stickerSample.x, stickerSample.y, stickerSample.z).toVar();
 
-      if (stickerUseColor) {
-        stickerColor.assign(stickerColor.mul(vec3(stickerTint.r, stickerTint.g, stickerTint.b)));
-      }
+      stickerColor.assign(
+        mix(stickerColor, stickerColor.mul(u.u_stickerColor), u.u_stickerUseColor),
+      );
 
-      const blendedSticker = applyBlendModeVec3(col, stickerColor, stickerBlendMode);
-      const stickerAlpha = stickerSample.w.mul(stickerOpacity).mul(stickerInBounds);
+      const blendedSticker = applyBlendModeVec3(col, stickerColor, u.u_stickerBlendMode);
+      const stickerAlpha = stickerSample.w.mul(u.u_stickerOpacity).mul(stickerInBounds);
       col.assign(mix(col, blendedSticker, stickerAlpha));
     }
 

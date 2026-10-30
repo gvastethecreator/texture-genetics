@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { AppState, TextureType, PaletteColor, ShaderParams } from "../types/types";
 import { DEFAULTS } from "../constants";
-import { PATTERN_MANIFEST } from "../../data/patternManifest";
+import { PATTERN_MANIFEST, PATTERN_MANIFEST_BY_TYPE } from "../../data/patternManifest";
 
 const randomRange = (min: number, max: number) => Math.random() * (max - min) + min;
 const randomBool = (chance = 0.5) => Math.random() < chance;
@@ -179,4 +179,88 @@ export const generateSmartRandomState = (current: AppState): AppState => {
       envType: randomInt(0, 3),
     },
   };
+};
+
+// --- GENETICS: MUTATE THE CURRENT DOCUMENT ---
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+const CORE_PARAM_RANGES = {
+  scale: { min: 0.1, max: 10 },
+  intensity: { min: 0, max: 3 },
+  factor: { min: 0, max: 1 },
+  detail: { min: 0, max: 1 },
+  distortion: { min: 0, max: 2 },
+} as const;
+
+const DYNAMIC_KEYS = [
+  "p1",
+  "p2",
+  "p3",
+  "p4",
+  "p5",
+  "p6",
+  "p7",
+  "p8",
+  "p9",
+  "p10",
+  "p11",
+  "p12",
+  "p13",
+  "p14",
+  "p15",
+] as const;
+
+const jitter = (value: number, range: { min: number; max: number }, strength: number) =>
+  clamp(value + (Math.random() * 2 - 1) * strength * (range.max - range.min), range.min, range.max);
+
+/**
+ * Return a sibling of `current`: same pattern family, nudged parameters and colors.
+ * `strength` (0-1) scales how far each gene may drift; higher values may also swap
+ * the palette or the pattern itself.
+ */
+export const mutateState = (current: AppState, strength = 0.3): AppState => {
+  const ranges = PATTERN_MANIFEST_BY_TYPE[current.textureType]?.definition.ranges ?? {};
+  const params = { ...current.params };
+
+  for (const [key, range] of Object.entries(CORE_PARAM_RANGES)) {
+    const k = key as keyof typeof CORE_PARAM_RANGES;
+    params[k] = jitter(params[k], range, strength * 0.5);
+  }
+  for (const key of DYNAMIC_KEYS) {
+    const range = ranges[key];
+    params[key] = jitter(params[key], { min: range?.min ?? 0, max: range?.max ?? 1 }, strength);
+  }
+  if (randomBool(strength)) params.seed = Math.floor(Math.random() * 100);
+
+  if (randomBool(strength * 0.5)) {
+    params.palette = generateHarmoniousPalette();
+  } else {
+    const hueShift = (Math.random() * 2 - 1) * strength * 0.15;
+    params.palette = params.palette.map((entry) =>
+      entry.enabled
+        ? {
+            ...entry,
+            color: "#" + new THREE.Color(entry.color).offsetHSL(hueShift, 0, 0).getHexString(),
+          }
+        : entry,
+    );
+  }
+  const firstEnabled = params.palette.filter((entry) => entry.enabled);
+  if (firstEnabled[0]) params.color1 = firstEnabled[0].color;
+  if (firstEnabled[1]) params.color2 = firstEnabled[1].color;
+
+  const textureType = randomBool(strength * 0.2)
+    ? catalogTextureTypes()[randomInt(0, catalogTextureTypes().length - 1)]
+    : current.textureType;
+
+  const blending = current.blending.enabled
+    ? {
+        ...current.blending,
+        opacity: jitter(current.blending.opacity, { min: 0, max: 1 }, strength * 0.5),
+        scale: jitter(current.blending.scale, { min: 0.1, max: 5 }, strength * 0.5),
+      }
+    : current.blending;
+
+  return { ...current, textureType, params, blending };
 };

@@ -7,7 +7,6 @@ import { initializeRenderer, type CanvasRenderer } from "../../lib/three/rendere
 import { supportsAdvancedWebGLRenderTargets } from "../../lib/three/rendererCapabilities";
 import { Loader2 } from "lucide-react";
 import { ViewportChrome } from "./ViewportChrome";
-import { ingestUserFile } from "../../shared/utils/ingest";
 import { useContainerDimensions } from "../../shared/hooks/useContainerDimensions";
 import { hasActiveSceneEffects, requiresContinuousRendering } from "./renderPolicy";
 
@@ -165,7 +164,6 @@ export const TextureCanvas: React.FC<{
   updateState: (s: Partial<AppState>) => void;
 }> = ({ appState, setGlRef, updateState }) => {
   const controlsHandle = useRef<CameraHandler | null>(null);
-  const modelInputRef = useRef<HTMLInputElement>(null);
   const contextCleanupRef = useRef<(() => void) | null>(null);
   const stateRef = useRef(appState);
   const [isLoading, setIsLoading] = useState(false);
@@ -195,20 +193,6 @@ export const TextureCanvas: React.FC<{
       contextCleanupRef.current = null;
     };
   }, []);
-
-  const handleModelUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setAssetError(null);
-      const outcome = ingestUserFile(file, appState);
-      if (outcome.ok && outcome.patch && Object.keys(outcome.patch).length > 0) {
-        updateState(outcome.patch);
-      } else if (!outcome.ok) {
-        setAssetError(outcome.toast.message);
-      }
-    }
-    e.target.value = "";
-  };
 
   const handleCanvasContextLost = useCallback((event: Event) => {
     event.preventDefault();
@@ -348,8 +332,6 @@ export const TextureCanvas: React.FC<{
         updateState={updateState}
         zoomLevel={zoomLevel}
         controlsHandle={controlsHandle}
-        modelInputRef={modelInputRef}
-        onModelUpload={handleModelUpload}
       />
     </div>
   );

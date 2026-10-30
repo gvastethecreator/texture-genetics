@@ -12,9 +12,9 @@ describe("Header", () => {
         actions={mockHeaderActions()}
         history={mockHistory()}
         toggleLeftPanel={vi.fn()}
-        toggleRightPanel={vi.fn()}
         leftPanelOpen={false}
-        rightPanelOpen={false}
+        onEvolve={vi.fn()}
+        onExport={vi.fn()}
       />,
     );
     expect(screen.getByText("Texture Genetics")).toBeInTheDocument();
@@ -29,9 +29,9 @@ describe("Header", () => {
         actions={mockHeaderActions()}
         history={mockHistory()}
         toggleLeftPanel={toggleLeft}
-        toggleRightPanel={vi.fn()}
         leftPanelOpen={false}
-        rightPanelOpen={false}
+        onEvolve={vi.fn()}
+        onExport={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Open texture tools" }));
@@ -47,54 +47,34 @@ describe("Header", () => {
         actions={actions}
         history={mockHistory()}
         toggleLeftPanel={vi.fn()}
-        toggleRightPanel={vi.fn()}
         leftPanelOpen={false}
-        rightPanelOpen={false}
+        onEvolve={vi.fn()}
+        onExport={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Randomize texture" }));
     expect(actions.randomize).toHaveBeenCalledOnce();
   });
 
-  it("does not reset when the confirm dialog is cancelled", () => {
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
-    const actions = mockHeaderActions();
+  it("opens export and evolve from the top bar", () => {
+    const onEvolve = vi.fn();
+    const onExport = vi.fn();
     render(
       <Header
         state={mockAppState()}
         userPresets={[]}
-        actions={actions}
+        actions={mockHeaderActions()}
         history={mockHistory()}
         toggleLeftPanel={vi.fn()}
-        toggleRightPanel={vi.fn()}
-        leftPanelOpen={false}
-        rightPanelOpen={false}
+        leftPanelOpen
+        onEvolve={onEvolve}
+        onExport={onExport}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Reset all settings" }));
-    expect(actions.resetState).not.toHaveBeenCalled();
-    confirmSpy.mockRestore();
-  });
-
-  it("resets and toasts after confirm", () => {
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
-    const actions = mockHeaderActions();
-    render(
-      <Header
-        state={mockAppState()}
-        userPresets={[]}
-        actions={actions}
-        history={mockHistory()}
-        toggleLeftPanel={vi.fn()}
-        toggleRightPanel={vi.fn()}
-        leftPanelOpen={false}
-        rightPanelOpen={false}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Reset all settings" }));
-    expect(actions.resetState).toHaveBeenCalledOnce();
-    expect(actions.addToast).toHaveBeenCalledWith("info", "Reset to defaults — Undo with Ctrl/⌘+Z");
-    confirmSpy.mockRestore();
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Evolve variations" }));
+    expect(onExport).toHaveBeenCalledOnce();
+    expect(onEvolve).toHaveBeenCalledOnce();
   });
 
   it("saves a named preset from the prompt", async () => {
@@ -107,9 +87,9 @@ describe("Header", () => {
         actions={actions}
         history={mockHistory()}
         toggleLeftPanel={vi.fn()}
-        toggleRightPanel={vi.fn()}
         leftPanelOpen={false}
-        rightPanelOpen={false}
+        onEvolve={vi.fn()}
+        onExport={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Save preset" }));
@@ -127,9 +107,9 @@ describe("Header", () => {
         actions={actions}
         history={mockHistory()}
         toggleLeftPanel={vi.fn()}
-        toggleRightPanel={vi.fn()}
         leftPanelOpen={false}
-        rightPanelOpen={false}
+        onEvolve={vi.fn()}
+        onExport={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Save preset" }));
@@ -148,9 +128,9 @@ describe("Header", () => {
         actions={actions}
         history={mockHistory()}
         toggleLeftPanel={vi.fn()}
-        toggleRightPanel={vi.fn()}
         leftPanelOpen={false}
-        rightPanelOpen={false}
+        onEvolve={vi.fn()}
+        onExport={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Save preset" }));

@@ -169,6 +169,11 @@ export interface TslUniforms {
   u_stickerColor: UColor;
   u_stickerUseColor: UFloat;
 
+  // Base image layer
+  u_baseOpacity: UFloat;
+  u_baseBlendMode: UFloat;
+  u_baseEffectStrength: UFloat;
+
   // Environment
   u_lightDir: UVec3;
   u_lightIntensity: UFloat;
@@ -388,6 +393,9 @@ export function createTslUniforms(state: AppState): TslUniforms {
     u_stickerRot: uniform(state.sticker.rotation * (Math.PI / 180)),
     u_stickerColor: uniform(new THREE.Color(state.sticker.color || "#ffffff")),
     u_stickerUseColor: uniform(state.sticker.useColor ? 1 : 0),
+    u_baseOpacity: uniform(state.baseTexture.opacity),
+    u_baseBlendMode: uniform(state.baseTexture.blendMode),
+    u_baseEffectStrength: uniform(state.baseTexture.effectStrength),
 
     // Environment
     u_lightDir: uniform(

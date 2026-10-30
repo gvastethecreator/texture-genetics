@@ -1,8 +1,8 @@
-import React, { memo, useMemo } from "react";
+import React, { memo, useMemo, useState } from "react";
 import * as Icons from "lucide-react";
 import { AppState, AnimationConfig } from "../../../core/types/types";
 import { PATTERN_MANIFEST_BY_TYPE } from "../../../data/patternManifest";
-import { ControlSection, Label, Slider } from "../../../shared/ui/Elements";
+import { ControlSection, Label, Slider, Toggle } from "../../../shared/ui/Elements";
 import { DEFAULTS } from "../../../core/constants";
 
 interface PatternPanelProps {
@@ -38,8 +38,12 @@ export const PatternPanel: React.FC<PatternPanelProps> = memo(
     const labels = definitions.labels;
     const ranges = definitions.ranges || {};
 
+    const [showAll, setShowAll] = useState(false);
+
+    // Reset shape parameters only; the palette belongs to the Color stage.
     const handleResetParams = () => {
-      onChangeParams(DEFAULTS.PARAMS);
+      const { palette: _palette, color1: _c1, color2: _c2, ...shapeDefaults } = DEFAULTS.PARAMS;
+      onChangeParams(shapeDefaults);
       onCommit();
     };
 
@@ -81,12 +85,7 @@ export const PatternPanel: React.FC<PatternPanelProps> = memo(
     ]);
 
     return (
-      <ControlSection
-        title="Pattern Settings"
-        icon={Icons.Sliders}
-        color="#3B82F6"
-        defaultOpen={true}
-      >
+      <ControlSection title="Pattern Settings" icon={Icons.Sliders} color="#3B82F6">
         <div className="flex justify-end gap-1 mb-2">
           <button
             onClick={onRandom}
@@ -158,8 +157,66 @@ export const PatternPanel: React.FC<PatternPanelProps> = memo(
               />
             </div>
 
-            {/* Extra Params Dynamic Grid */}
-            {dynamicParams}
+            <button
+              type="button"
+              aria-expanded={showAll}
+              onClick={() => setShowAll(!showAll)}
+              className="flex items-center justify-between rounded border border-dashed border-white/10 px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-500 hover:text-gray-200"
+            >
+              Advanced · {dynamicParams.length + 3} more parameters
+              <Icons.ChevronDown size={12} className={showAll ? "rotate-180" : ""} />
+            </button>
+
+            {showAll && (
+              <>
+                {dynamicParams}
+                <div>
+                  <Label label="Domain Warp" />
+                  <Slider
+                    min={0}
+                    max={2}
+                    step={0.01}
+                    value={state.params.distortion}
+                    onChange={(v) => onChangeParams({ distortion: v })}
+                    onCommit={onCommit}
+                    animConfig={state.paramAnimations["distortion"]}
+                    onAnimChange={(c) => onUpdateAnim("distortion", c)}
+                  />
+                </div>
+                <div>
+                  <Label label="Detail (Octaves)" />
+                  <Slider
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={state.params.detail}
+                    onChange={(v) => onChangeParams({ detail: v })}
+                    onCommit={onCommit}
+                    animConfig={state.paramAnimations["detail"]}
+                    onAnimChange={(c) => onUpdateAnim("detail", c)}
+                  />
+                </div>
+                <div>
+                  <Label label="Seed (Offset)" />
+                  <Slider
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={state.params.seed}
+                    onChange={(v) => onChangeParams({ seed: v })}
+                    onCommit={onCommit}
+                  />
+                </div>
+                <Toggle
+                  label="Normalize Output (0-1)"
+                  checked={state.postProcess.normalize}
+                  onChange={(v) =>
+                    onChangeState({ postProcess: { ...state.postProcess, normalize: v } })
+                  }
+                  onCommit={onCommit}
+                />
+              </>
+            )}
           </div>
 
           <div className="flex items-end gap-2 p-2 bg-black/20 rounded border border-white/5 relative overflow-hidden">

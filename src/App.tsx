@@ -17,6 +17,8 @@ import { ErrorBoundary } from "./shared/components/ErrorBoundary";
 import { collectStateObjectUrls, syncLiveObjectUrls } from "./shared/utils/objectUrls";
 import { ingestUserFile } from "./shared/utils/ingest";
 import { WorkbenchLayout } from "./features/workbench/WorkbenchLayout";
+import type { CreationStageId } from "./features/controls-panel/CreationPanel";
+import type { AppState } from "./core/types/types";
 
 // Lazy-loaded modals (loaded on demand)
 const SettingsModal = lazy(() =>
@@ -27,6 +29,9 @@ const CodeViewerModal = lazy(() =>
 );
 const ShortcutsModal = lazy(() =>
   import("./features/ui/ShortcutsModal").then((m) => ({ default: m.ShortcutsModal })),
+);
+const VariationsModal = lazy(() =>
+  import("./features/genetics/VariationsModal").then((m) => ({ default: m.VariationsModal })),
 );
 
 export default function App() {
@@ -53,8 +58,9 @@ export default function App() {
 
   // Layout State
   const isCompactWorkbench = useMediaQuery("(max-width: 1279px)");
-  const [showLeft, setShowLeft] = useState(() => !matchesMediaQuery("(max-width: 1279px)"));
-  const [showRight, setShowRight] = useState(() => !matchesMediaQuery("(max-width: 1279px)"));
+  const [showPanel, setShowPanel] = useState(() => !matchesMediaQuery("(max-width: 1279px)"));
+  const [activeStage, setActiveStage] = useState<CreationStageId>("start");
+  const [evolveBase, setEvolveBase] = useState<AppState | null>(null);
   const ownedObjectUrlsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -70,49 +76,33 @@ export default function App() {
   ]);
 
   const appContainerRef = useRef<HTMLDivElement>(null);
-  const leftPanelRef = useRef<HTMLDivElement>(null);
-  const rightPanelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   useEffect(() => {
-    setShowLeft(!isCompactWorkbench);
-    setShowRight(!isCompactWorkbench);
+    setShowPanel(!isCompactWorkbench);
   }, [isCompactWorkbench]);
 
-  const closeCompactPanels = useCallback(() => {
-    if (!isCompactWorkbench) return;
-    setShowLeft(false);
-    setShowRight(false);
+  const closeCompactPanel = useCallback(() => {
+    if (isCompactWorkbench) setShowPanel(false);
   }, [isCompactWorkbench]);
 
-  const toggleLeftPanel = useCallback(() => {
-    setShowLeft((current) => !current);
-    if (isCompactWorkbench) setShowRight(false);
-  }, [isCompactWorkbench]);
+  const togglePanel = useCallback(() => setShowPanel((current) => !current), []);
 
-  const toggleRightPanel = useCallback(() => {
-    setShowRight((current) => !current);
-    if (isCompactWorkbench) setShowLeft(false);
-  }, [isCompactWorkbench]);
+  const openExport = useCallback(() => {
+    setActiveStage("export");
+    setShowPanel(true);
+  }, []);
 
-  const toggleWorkbenchPanels = useCallback(() => {
-    if (showLeft || showRight) {
-      setShowLeft(false);
-      setShowRight(false);
-      return;
-    }
-    setShowLeft(true);
-    setShowRight(!isCompactWorkbench);
-  }, [isCompactWorkbench, showLeft, showRight]);
+  const openEvolve = useCallback(() => {
+    if (!isGenerating) setEvolveBase(stateRef.current);
+  }, [isGenerating]);
 
   useModalFocus({
-    isOpen: isCompactWorkbench && showLeft,
-    containerRef: leftPanelRef,
-    onClose: closeCompactPanels,
-  });
-  useModalFocus({
-    isOpen: isCompactWorkbench && showRight,
-    containerRef: rightPanelRef,
-    onClose: closeCompactPanels,
+    isOpen: isCompactWorkbench && showPanel,
+    containerRef: panelRef,
+    onClose: closeCompactPanel,
   });
 
   // Hotkeys
@@ -126,7 +116,8 @@ export default function App() {
         }
       },
       randomize: actions.randomize,
-      "toggle-panels": toggleWorkbenchPanels,
+      evolve: openEvolve,
+      "toggle-panels": togglePanel,
       "show-shortcuts": () => actions.updateState({ isShortcutsOpen: true }),
       "exit-fullscreen": state.isFullscreen
         ? () => actions.updateState({ isFullscreen: false })
@@ -208,13 +199,14 @@ export default function App() {
           actions={actions}
           history={history}
           isCompactWorkbench={isCompactWorkbench}
-          showLeft={showLeft}
-          showRight={showRight}
-          leftPanelRef={leftPanelRef}
-          rightPanelRef={rightPanelRef}
-          onCloseInspectors={closeCompactPanels}
-          toggleLeftPanel={toggleLeftPanel}
-          toggleRightPanel={toggleRightPanel}
+          showPanel={showPanel}
+          panelRef={panelRef}
+          onClosePanel={closeCompactPanel}
+          togglePanel={togglePanel}
+          activeStage={activeStage}
+          onStageChange={setActiveStage}
+          onEvolve={openEvolve}
+          onExport={openExport}
           canvas={canvas}
           isGenerating={isGenerating}
           progress={progress}
@@ -238,7 +230,6 @@ export default function App() {
               isOpen={state.isSettingsOpen}
               onClose={() => actions.updateState({ isSettingsOpen: false })}
               state={state}
-              updateState={actions.updateState}
               updateSettings={(s) => actions.updateState({ settings: { ...state.settings, ...s } })}
             />
           )}
@@ -248,6 +239,17 @@ export default function App() {
               isOpen={state.isCodeOpen}
               onClose={() => actions.updateState({ isCodeOpen: false })}
               state={state}
+            />
+          )}
+
+          {evolveBase && (
+            <VariationsModal
+              base={evolveBase}
+              onAdopt={(variant) => {
+                actions.adoptVariant(variant);
+                setEvolveBase(null);
+              }}
+              onClose={() => setEvolveBase(null)}
             />
           )}
 

@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useAppState } from "@/core/state/useAppState";
+import { useTextureEditor } from "@/core/state/useTextureEditor";
+import { TextureType } from "@/core/types/types";
 
 vi.mock("idb-keyval", () => ({
   get: vi.fn().mockResolvedValue(undefined),
@@ -9,7 +11,7 @@ vi.mock("idb-keyval", () => ({
 }));
 
 describe("useAppState", () => {
-  it("commits the current document before randomize", () => {
+  it("commits the randomized document as one history entry", () => {
     const onStateChangeForHistory = vi.fn();
     const { result } = renderHook(() => useAppState({ onStateChangeForHistory }));
 
@@ -23,7 +25,8 @@ describe("useAppState", () => {
     });
 
     expect(onStateChangeForHistory).toHaveBeenCalledOnce();
-    expect(onStateChangeForHistory.mock.calls[0][0].animate).toBe(false);
+    expect(onStateChangeForHistory.mock.calls[0][0]).toBe(result.current.state);
+    expect(result.current.state.animate).toBe(false);
   });
 
   it("keeps the actions bag identity across param-only edits", () => {
@@ -36,5 +39,20 @@ describe("useAppState", () => {
 
     expect(result.current.actions).toBe(actions);
     expect(result.current.state.params.scale).toBe(2.25);
+  });
+
+  it("undoes and redoes pattern picks one step at a time", async () => {
+    const { result } = renderHook(() => useTextureEditor());
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => result.current.actions.selectTexture(TextureType.CHECKER));
+    act(() => result.current.actions.selectTexture(TextureType.MANDALA));
+    act(() => result.current.history.undo());
+    expect(result.current.state.textureType).toBe(TextureType.CHECKER);
+
+    act(() => result.current.history.redo());
+    expect(result.current.state.textureType).toBe(TextureType.MANDALA);
   });
 });

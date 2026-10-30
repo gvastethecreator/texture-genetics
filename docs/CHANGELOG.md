@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-10-30 — guided creation flow and audit
+
+- Replaced the two side columns and their tabs with one left panel of six ordered stages and a step indicator. Export is always one click away in the top bar.
+- Added Evolve: eight rendered mutations of the current texture; adopt one or breed the next generation from it.
+- Moved geometry from the canvas toolbar into Shape, resolution and format from Settings into Export, and Domain Warp, Detail and Seed from Post FX into Pattern. Viewport-only lens effects now sit under Effects, Advanced.
+- Fixed undo skipping steps after pattern picks, random actions and presets; sticker sliders that did not update the preview; base-layer sliders that recompiled the shader on every tick; Pattern Reset wiping the palette; category clicks replacing the pattern.
+- Audit: `docs/AUDIT-2026-10-30.md`.
+
 ## 2026-09-01 — repository metadata
 
 Trimmed live docs to setup, changelog, contributing, and security pages. Moved operator notes out of the tracked tree.

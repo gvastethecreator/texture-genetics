@@ -533,7 +533,7 @@ export const ControlSection: React.FC<{
   color: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
-}> = memo(({ title, icon: Icon, color, children, defaultOpen = false }) => {
+}> = memo(({ title, icon: Icon, color, children, defaultOpen = true }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const contentId = useId();
 

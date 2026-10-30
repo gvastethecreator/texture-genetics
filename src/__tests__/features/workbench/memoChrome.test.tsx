@@ -12,7 +12,7 @@ vi.mock("idb-keyval", () => ({
 }));
 
 const toggleLeftPanel = () => {};
-const toggleRightPanel = () => {};
+const noop = () => {};
 
 const installMemoRenderCounter = (component: object) => {
   const memo = component as { type: (...args: never[]) => unknown };
@@ -66,9 +66,9 @@ describe("Header and ExportPanel memo path", () => {
             actions={editor.actions}
             history={editor.history}
             toggleLeftPanel={toggleLeftPanel}
-            toggleRightPanel={toggleRightPanel}
             leftPanelOpen={false}
-            rightPanelOpen={false}
+            onEvolve={noop}
+            onExport={noop}
           />
           <ExportPanel
             state={editor.state}
@@ -83,7 +83,6 @@ describe("Header and ExportPanel memo path", () => {
             onDownload={exported.generateHighResImage}
             onChangeState={editor.actions.updateState}
             exportPresets={editor.actions.exportPresets}
-            importPresets={editor.actions.importPresets}
             onDownloadZip={exported.downloadAllMaps}
           />
         </>

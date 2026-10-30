@@ -36,7 +36,9 @@ These captures come from the production build running its real WebGL texture pip
 - Real-time WebGPU/WebGL preview with procedural TSL and GLSL patterns
 - PBR material controls, normal maps, displacement, masks, and layered stickers
 - Built-in geometry, text, SVG, OBJ, glTF, and GLB preview
-- Presets, undo/redo, IndexedDB persistence, and responsive editor panels
+- One guided creation panel: Start, Shape, Color & Layers, Material & Light, Effects, Export
+- Evolve: mutate the current texture into eight previewed variations, adopt or breed one
+- Presets, undo/redo, IndexedDB persistence, and a responsive layout
 - PNG, JPG, WebP, GIF, WebM, sprite sheet, GLB, HTML, and ZIP exports
 - Lazy-loaded exporters with build-size and coverage gates
 

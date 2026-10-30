@@ -6,7 +6,7 @@ import { ControlSection, Label, Slider, Toggle } from "../../../shared/ui/Elemen
 describe("shared control accessibility", () => {
   it("removes collapsed controls from the focus and accessibility trees", () => {
     render(
-      <ControlSection title="Material" icon={Box} color="#fff">
+      <ControlSection title="Material" icon={Box} color="#fff" defaultOpen={false}>
         <button type="button">Nested control</button>
       </ControlSection>,
     );

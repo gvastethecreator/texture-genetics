@@ -12,6 +12,10 @@ interface PatternLibraryProps {
 export const PatternLibrary: React.FC<PatternLibraryProps> = memo(
   ({ currentType, onSelect, onRandom }) => {
     const [filter, setFilter] = React.useState("");
+    // Browsing a category must not replace the current pattern; only a pattern click does.
+    const [openCategory, setOpenCategory] = React.useState(
+      () => PATTERN_CATEGORIES.find((data) => data.types.includes(currentType))?.name,
+    );
     const query = filter.trim().toLowerCase();
     const visibleCategories = PATTERN_CATEGORIES.map((data) => ({
       ...data,
@@ -47,16 +51,15 @@ export const PatternLibrary: React.FC<PatternLibraryProps> = memo(
           const catName = data.name;
           const Icon = data.icon;
           const isActiveCategory = data.types.includes(currentType);
+          const isOpen = query ? true : openCategory === catName;
 
           return (
             <div key={catName} className="relative">
               <button
-                className={`w-full text-left px-3 py-2 flex items-center gap-2 transition-all duration-200 ${isActiveCategory ? "bg-white/5 text-gray-200" : "text-gray-500 hover:text-gray-300 hover:bg-white/5"}`}
-                onClick={() => {
-                  if (!isActiveCategory) {
-                    onSelect(data.types[0]);
-                  }
-                }}
+                type="button"
+                aria-expanded={isOpen}
+                className={`w-full text-left px-3 py-2 flex items-center gap-2 transition-all duration-200 ${isOpen ? "bg-white/5 text-gray-200" : "text-gray-500 hover:text-gray-300 hover:bg-white/5"}`}
+                onClick={() => setOpenCategory(isOpen ? undefined : catName)}
               >
                 {Icon && (
                   <Icon
@@ -73,11 +76,13 @@ export const PatternLibrary: React.FC<PatternLibraryProps> = memo(
                 )}
               </button>
 
-              {isActiveCategory && (
+              {isOpen && (
                 <div className="grid grid-cols-2 gap-1 p-2 bg-black/20 border-t border-black/20 animate-in slide-in-from-top-1 duration-200">
                   {data.types.map((t) => (
                     <button
                       key={t}
+                      type="button"
+                      aria-pressed={currentType === t}
                       onClick={() => onSelect(t)}
                       className={`text-left text-[10px] py-1.5 px-2 rounded truncate transition-colors ${currentType === t ? "bg-accent-primary text-black font-bold shadow-sm" : "text-gray-400 hover:text-gray-200 hover:bg-white/5"}`}
                       title={t}

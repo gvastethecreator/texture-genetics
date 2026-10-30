@@ -280,10 +280,7 @@ export const MainMesh: React.FC<MainMeshProps> = memo((props) => {
     appState.environment.holographic,
     appState.baseTexture.enabled,
     appState.baseTexture.texture,
-    appState.baseTexture.opacity,
-    appState.baseTexture.blendMode,
     appState.baseTexture.effectType,
-    appState.baseTexture.effectStrength,
     appState.sticker.enabled,
     appState.sticker.texture,
     optionalPatterns,
@@ -336,7 +333,14 @@ export const MainMesh: React.FC<MainMeshProps> = memo((props) => {
   );
   useEffect(
     () => updateUniformDomain("interaction"),
-    [appState.imageAlpha, appState.mouse, appState.sticker, material, updateUniformDomain],
+    [
+      appState.imageAlpha,
+      appState.mouse,
+      appState.sticker,
+      appState.baseTexture,
+      material,
+      updateUniformDomain,
+    ],
   );
   useEffect(
     () => updateUniformDomain("environment"),

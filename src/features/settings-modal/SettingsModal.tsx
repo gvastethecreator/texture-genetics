@@ -8,7 +8,6 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   state: AppState;
-  updateState: (s: Partial<AppState>) => void;
   updateSettings: (s: Partial<AppState["settings"]>) => void;
 }
 
@@ -16,7 +15,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
   state,
-  updateState,
   updateSettings,
 }) => {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -78,31 +76,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
             <div className="p-4 bg-black/30 rounded-lg border border-white/5 space-y-4">
               <div>
-                <div className="flex justify-between mb-1">
-                  <Label label="Resolution" description="Size of the generated texture." />
-                  <span className="text-[10px] font-mono text-gray-400">{state.resolution}px</span>
-                </div>
-                <div role="group" aria-label="Texture resolution" className="flex gap-2 mb-2">
-                  {[256, 512, 1024, 2048, 4096].map((res) => (
-                    <button
-                      type="button"
-                      aria-pressed={state.resolution === res}
-                      key={res}
-                      onClick={() => updateState({ resolution: res })}
-                      className={`flex-1 py-1.5 rounded text-[10px] font-bold transition-all ${state.resolution === res ? "bg-accent-primary text-black shadow-lg" : "bg-surface border border-white/10 text-gray-400 hover:bg-white/5"}`}
-                    >
-                      {res}
-                    </button>
-                  ))}
-                </div>
-                {state.resolution > 2048 && (
-                  <p className="text-[10px] text-yellow-500 flex items-center gap-1 mt-1">
-                    <Icons.AlertTriangle size={10} /> High memory usage. May crash on mobile.
-                  </p>
-                )}
-              </div>
-
-              <div className="pt-3 border-t border-white/5">
                 <Label
                   label="Pixel Ratio (DPR)"
                   description="Screen pixel density. Native = Sharpest."
@@ -134,36 +107,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <p className="text-[10px] text-gray-500 mt-1">
                   Smoothes 3D geometry edges. Requires canvas reload.
                 </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Export Section */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 mb-2 text-purple-400">
-              <Icons.Download size={14} />
-              <span className="text-xs font-bold uppercase tracking-wide">Export Defaults</span>
-            </div>
-            <div className="p-4 bg-black/30 rounded-lg border border-white/5 space-y-4">
-              <div>
-                <Label label="File Format" />
-                <div
-                  role="group"
-                  aria-label="Default export format"
-                  className="grid grid-cols-3 gap-2"
-                >
-                  {(["png", "jpeg", "webp"] as const).map((fmt) => (
-                    <button
-                      type="button"
-                      aria-pressed={state.settings.exportFormat === fmt}
-                      key={fmt}
-                      onClick={() => updateSettings({ exportFormat: fmt })}
-                      className={`py-1.5 rounded text-[10px] font-bold uppercase transition-all ${state.settings.exportFormat === fmt ? "bg-purple-500 text-white shadow-lg" : "bg-surface border border-white/10 text-gray-400 hover:bg-white/5"}`}
-                    >
-                      {fmt}
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
           </div>

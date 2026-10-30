@@ -16,68 +16,20 @@ export const PostProcessPanel: React.FC<PostProcessPanelProps> = memo(
     const updateAnimation = onUpdateAnim ?? (() => {});
 
     return (
-      <ControlSection title="Post FX & Distortion" icon={Icons.Fingerprint} color="#8B5CF6">
+      <ControlSection title="Texture Effects" icon={Icons.Fingerprint} color="#8B5CF6">
         <div className="p-2 mb-3 bg-purple-900/20 border border-purple-500/30 rounded">
           <Toggle
-            label="Bake Effects into Texture?"
+            label="Bake effects into exports"
             checked={state.postProcess.applyToMap}
             onChange={(v) => updateStateGroup("postProcess", { applyToMap: v })}
             onCommit={onCommit}
           />
           <p className="text-[9px] text-purple-300 mt-1 leading-tight">
-            If OFF, effects like Glitch, Bloom, and Grading only appear in the 3D Preview (Render
-            Mode), not the exported map.
+            Off: these effects show only in the Render view, not in exported maps.
           </p>
         </div>
 
         <div className="space-y-3">
-          <div>
-            <Label label="Domain Warp" />
-            <Slider
-              min={0}
-              max={2}
-              step={0.01}
-              value={state.params.distortion}
-              onChange={(v) => updateStateGroup("params", { distortion: v })}
-              onCommit={onCommit}
-              animConfig={state.paramAnimations["distortion"]}
-              onAnimChange={(c) => updateAnimation("distortion", c)}
-            />
-          </div>
-          <div>
-            <Label label="Detail (Octaves)" />
-            <Slider
-              min={0}
-              max={1}
-              step={0.01}
-              value={state.params.detail}
-              onChange={(v) => updateStateGroup("params", { detail: v })}
-              onCommit={onCommit}
-              animConfig={state.paramAnimations["detail"]}
-              onAnimChange={(c) => updateAnimation("detail", c)}
-            />
-          </div>
-          <div>
-            <Label label="Seed (Offset)" />
-            <Slider
-              min={0}
-              max={100}
-              step={1}
-              value={state.params.seed}
-              onChange={(v) => updateStateGroup("params", { seed: v })}
-              onCommit={onCommit}
-            />
-          </div>
-
-          <div className="pt-2 border-t border-white/5">
-            <Toggle
-              label="Normalize Output (0-1)"
-              checked={state.postProcess.normalize}
-              onChange={(v) => updateStateGroup("postProcess", { normalize: v })}
-              onCommit={onCommit}
-            />
-          </div>
-
           {/* --- NEW STYLIZED SECTION --- */}
           <div className="pt-2 border-t border-white/5 mt-2 space-y-3">
             <div className="flex items-center gap-2 mb-1 text-purple-400">

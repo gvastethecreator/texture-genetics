@@ -1,6 +1,7 @@
 export type ShortcutCommandId =
   | "toggle-animation"
   | "randomize"
+  | "evolve"
   | "undo"
   | "redo"
   | "toggle-panels"
@@ -27,6 +28,12 @@ export const APP_SHORTCUTS: readonly ShortcutDefinition[] = Object.freeze([
     displayKey: "R",
     description: "Smart randomize texture",
   },
+  {
+    id: "evolve",
+    keys: ["e"],
+    displayKey: "E",
+    description: "Evolve variations of the current texture",
+  },
   { id: "undo", keys: ["mod+z"], displayKey: "Ctrl/⌘ + Z", description: "Undo" },
   {
     id: "redo",
@@ -38,7 +45,7 @@ export const APP_SHORTCUTS: readonly ShortcutDefinition[] = Object.freeze([
     id: "toggle-panels",
     keys: ["h"],
     displayKey: "H",
-    description: "Hide / restore workbench panels",
+    description: "Hide / restore the creation panel",
   },
   {
     id: "show-shortcuts",

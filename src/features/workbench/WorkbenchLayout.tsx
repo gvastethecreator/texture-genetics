@@ -2,22 +2,19 @@ import React, { lazy, Suspense } from "react";
 import { AppState } from "../../core/types/types";
 import { Header } from "../ui/Header";
 import { StatusBar } from "../status-bar/StatusBar";
+import type { CreationExportActions, CreationStageId } from "../controls-panel/CreationPanel";
 
-const Controls = lazy(() =>
-  import("../controls-panel/Controls").then((module) => ({ default: module.Controls })),
-);
-const RightControls = lazy(() =>
-  import("../controls-panel/RightControls").then((module) => ({ default: module.RightControls })),
+const CreationPanel = lazy(() =>
+  import("../controls-panel/CreationPanel").then((module) => ({ default: module.CreationPanel })),
 );
 import type { CanvasRenderer } from "../../lib/three/rendererFactory";
 import type { UserPreset } from "../../core/types/types";
 
 type EditorActions = React.ComponentProps<typeof Header>["actions"] &
-  React.ComponentProps<typeof Controls>["actions"] &
-  React.ComponentProps<typeof RightControls>["actions"];
+  React.ComponentProps<typeof CreationPanel>["actions"];
 
 type EditorHistory = React.ComponentProps<typeof Header>["history"] &
-  React.ComponentProps<typeof Controls>["history"];
+  React.ComponentProps<typeof CreationPanel>["history"];
 
 interface WorkbenchLayoutProps {
   state: AppState;
@@ -25,22 +22,20 @@ interface WorkbenchLayoutProps {
   actions: EditorActions;
   history: EditorHistory;
   isCompactWorkbench: boolean;
-  showLeft: boolean;
-  showRight: boolean;
-  leftPanelRef: React.RefObject<HTMLDivElement | null>;
-  rightPanelRef: React.RefObject<HTMLDivElement | null>;
-  onCloseInspectors: () => void;
-  toggleLeftPanel: () => void;
-  toggleRightPanel: () => void;
+  showPanel: boolean;
+  panelRef: React.RefObject<HTMLDivElement | null>;
+  onClosePanel: () => void;
+  togglePanel: () => void;
+  activeStage: CreationStageId;
+  onStageChange: (stage: CreationStageId) => void;
+  onEvolve: () => void;
+  onExport: () => void;
   canvas: React.ReactNode;
   isGenerating: boolean;
   progress: number;
   activeTaskName?: string;
   renderer: CanvasRenderer | null;
-  exportActions: Omit<
-    React.ComponentProps<typeof RightControls>,
-    "state" | "actions" | "history" | "isGenerating"
-  >;
+  exportActions: CreationExportActions;
 }
 
 export const WorkbenchLayout: React.FC<WorkbenchLayoutProps> = ({
@@ -49,13 +44,14 @@ export const WorkbenchLayout: React.FC<WorkbenchLayoutProps> = ({
   actions,
   history,
   isCompactWorkbench,
-  showLeft,
-  showRight,
-  leftPanelRef,
-  rightPanelRef,
-  onCloseInspectors,
-  toggleLeftPanel,
-  toggleRightPanel,
+  showPanel,
+  panelRef,
+  onClosePanel,
+  togglePanel,
+  activeStage,
+  onStageChange,
+  onEvolve,
+  onExport,
   canvas,
   isGenerating,
   progress,
@@ -69,41 +65,50 @@ export const WorkbenchLayout: React.FC<WorkbenchLayoutProps> = ({
       userPresets={userPresets}
       actions={actions}
       history={history}
-      toggleLeftPanel={toggleLeftPanel}
-      toggleRightPanel={toggleRightPanel}
-      leftPanelOpen={showLeft}
-      rightPanelOpen={showRight}
+      toggleLeftPanel={togglePanel}
+      leftPanelOpen={showPanel}
+      onEvolve={onEvolve}
+      onExport={onExport}
     />
 
     <div className="relative flex h-full w-full flex-1 overflow-hidden">
-      {isCompactWorkbench && (showLeft || showRight) && (
+      {isCompactWorkbench && showPanel && (
         <button
           type="button"
           aria-label="Close inspector"
-          onClick={onCloseInspectors}
+          onClick={onClosePanel}
           className="absolute inset-0 z-30 bg-black/55 backdrop-blur-[2px] motion-reduce:backdrop-blur-none"
         />
       )}
       <div
-        ref={leftPanelRef}
+        ref={panelRef}
         id="texture-tools-panel"
         role={isCompactWorkbench ? "dialog" : undefined}
         aria-modal={isCompactWorkbench ? true : undefined}
         aria-label="Texture tools"
         tabIndex={isCompactWorkbench ? -1 : undefined}
-        aria-hidden={!showLeft}
-        inert={!showLeft}
-        className={`${isCompactWorkbench ? "absolute inset-y-0 left-0 z-40 w-[min(20rem,calc(100vw-3rem))] shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none" : `relative z-20 shrink-0 ${showLeft ? "w-80" : "w-0"}`} ${showLeft ? "translate-x-0" : "-translate-x-full"} overflow-hidden border-r border-border bg-panel`}
+        aria-hidden={!showPanel}
+        inert={!showPanel}
+        className={`${isCompactWorkbench ? "absolute inset-y-0 left-0 z-40 w-[min(22rem,calc(100vw-3rem))] shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none" : `relative z-20 shrink-0 ${showPanel ? "w-[22rem]" : "w-0"}`} ${showPanel ? "translate-x-0" : "-translate-x-full"} overflow-hidden border-r border-border bg-panel`}
       >
-        <div className="h-full w-full min-w-80 overflow-hidden">
+        <div className="h-full w-full min-w-[22rem] overflow-hidden">
           <Suspense fallback={null}>
-            <Controls state={state} actions={actions} history={history} />
+            <CreationPanel
+              state={state}
+              userPresets={userPresets}
+              actions={actions}
+              history={history}
+              activeStage={activeStage}
+              onStageChange={onStageChange}
+              onEvolve={onEvolve}
+              isGenerating={isGenerating}
+              exportActions={exportActions}
+            />
           </Suspense>
         </div>
       </div>
 
       <div className="relative min-h-0 min-w-0 flex-1 bg-[#111216]">
-        <div className="absolute inset-0 bg-[#111216]" />
         <div className="absolute inset-0 h-full w-full overflow-hidden">{canvas}</div>
         {isGenerating && (
           <div
@@ -124,30 +129,6 @@ export const WorkbenchLayout: React.FC<WorkbenchLayoutProps> = ({
             renderer={renderer}
             onToggleAnimate={() => actions.updateState({ animate: !state.animate })}
           />
-        </div>
-      </div>
-
-      <div
-        ref={rightPanelRef}
-        id="output-inspector-panel"
-        role={isCompactWorkbench ? "dialog" : undefined}
-        aria-modal={isCompactWorkbench ? true : undefined}
-        aria-label="Output and scene inspector"
-        tabIndex={isCompactWorkbench ? -1 : undefined}
-        aria-hidden={!showRight}
-        inert={!showRight}
-        className={`${isCompactWorkbench ? "absolute inset-y-0 right-0 z-40 w-[min(22rem,calc(100vw-3rem))] shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none" : `relative z-20 shrink-0 ${showRight ? "w-72" : "w-0"}`} ${showRight ? "translate-x-0" : "translate-x-full"} overflow-hidden border-l border-border bg-panel`}
-      >
-        <div className="h-full w-full min-w-72 overflow-hidden">
-          <Suspense fallback={null}>
-            <RightControls
-              state={state}
-              actions={actions}
-              history={history}
-              isGenerating={isGenerating}
-              {...exportActions}
-            />
-          </Suspense>
         </div>
       </div>
     </div>

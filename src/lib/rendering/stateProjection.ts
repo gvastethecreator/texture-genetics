@@ -171,6 +171,9 @@ export const projectRendererUniforms = (state: AppState): RendererUniformProject
       u_stickerRot: state.sticker.rotation * (Math.PI / 180),
       u_stickerColor: state.sticker.color || "#ffffff",
       u_stickerUseColor: state.sticker.useColor,
+      u_baseOpacity: state.baseTexture.opacity,
+      u_baseBlendMode: state.baseTexture.blendMode,
+      u_baseEffectStrength: state.baseTexture.effectStrength,
     },
     environment: {
       u_lightDir: [state.environment.lightX, state.environment.lightY, 1],

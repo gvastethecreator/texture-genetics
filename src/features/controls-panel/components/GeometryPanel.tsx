@@ -1,27 +1,94 @@
-import React, { memo } from "react";
+import React, { memo, useRef } from "react";
 import { AppState, GeometryType } from "../../../core/types/types";
 import { ControlSection, Label, Slider, Select, Toggle } from "../../../shared/ui/Elements";
-import { Type, PenTool } from "lucide-react";
+import { ingestUserFile } from "../../../shared/utils/ingest";
+import {
+  Box,
+  Circle,
+  Cylinder,
+  Image,
+  PenTool,
+  Shapes,
+  Smartphone,
+  Square,
+  Type,
+  Upload,
+} from "lucide-react";
 
 interface GeometryPanelProps {
   state: AppState;
   updateStateGroup: <K extends keyof AppState>(key: K, values: Partial<AppState[K]>) => void;
+  onChangeState: (s: Partial<AppState>) => void;
   onCommit: () => void;
+  onToast: (type: "success" | "error" | "info", message: string) => void;
 }
 
+const GEOMETRY_OPTIONS = [
+  { type: GeometryType.BACKGROUND, icon: Image, label: "Flat" },
+  { type: GeometryType.PLANE, icon: Square, label: "Plane" },
+  { type: GeometryType.CUBE, icon: Box, label: "Cube" },
+  { type: GeometryType.SPHERE, icon: Circle, label: "Sphere" },
+  { type: GeometryType.CYLINDER, icon: Cylinder, label: "Cylinder" },
+  { type: GeometryType.CARD, icon: Smartphone, label: "Card" },
+  { type: GeometryType.SVG, icon: PenTool, label: "SVG" },
+  { type: GeometryType.TEXT, icon: Type, label: "Text" },
+] as const;
+
 export const GeometryPanel: React.FC<GeometryPanelProps> = memo(
-  ({ state, updateStateGroup, onCommit }) => {
-    if (state.geometry !== GeometryType.SVG && state.geometry !== GeometryType.TEXT) {
-      return null;
-    }
+  ({ state, updateStateGroup, onChangeState, onCommit, onToast }) => {
+    const modelInputRef = useRef<HTMLInputElement>(null);
+
+    const handleModelUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      const outcome = ingestUserFile(file, state);
+      if (outcome.ok && outcome.patch && Object.keys(outcome.patch).length > 0) {
+        onChangeState(outcome.patch);
+        onCommit();
+      }
+      onToast(outcome.toast.type, outcome.toast.message);
+    };
 
     return (
-      <ControlSection
-        title="Geometry Settings"
-        icon={state.geometry === GeometryType.SVG ? PenTool : Type}
-        color="#F59E0B"
-        defaultOpen={true}
-      >
+      <ControlSection title="Geometry" icon={Shapes} color="#F59E0B">
+        <div role="group" aria-label="Preview geometry" className="mb-3 grid grid-cols-5 gap-1">
+          {GEOMETRY_OPTIONS.map((item) => (
+            <button
+              key={item.type}
+              type="button"
+              aria-label={item.label}
+              aria-pressed={state.geometry === item.type}
+              title={item.label}
+              onClick={() => {
+                onChangeState({ geometry: item.type });
+                onCommit();
+              }}
+              className={`flex flex-col items-center gap-1 rounded py-1.5 text-[9px] font-bold transition-colors ${state.geometry === item.type ? "bg-white text-black" : "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white"}`}
+            >
+              <item.icon size={14} />
+              {item.label}
+            </button>
+          ))}
+          <input
+            type="file"
+            ref={modelInputRef}
+            onChange={handleModelUpload}
+            accept=".obj,.gltf,.glb,.svg"
+            className="hidden"
+          />
+          <button
+            type="button"
+            aria-label="Upload custom model"
+            title="Upload OBJ, GLTF, GLB or SVG"
+            onClick={() => modelInputRef.current?.click()}
+            className={`flex flex-col items-center gap-1 rounded py-1.5 text-[9px] font-bold transition-colors ${state.geometry === GeometryType.CUSTOM ? "bg-white text-black" : "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white"}`}
+          >
+            <Upload size={14} />
+            Model
+          </button>
+        </div>
+
         {state.geometry === GeometryType.SVG && (
           <div className="space-y-3">
             <Select

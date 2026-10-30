@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useRef } from "react";
+import { useMemo, useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "../types/types";
 import { useAppState } from "./useAppState";
 import { useHistoryStack } from "./useHistoryStack";
@@ -49,9 +49,13 @@ export const useTextureEditor = () => {
     }
   }, [historyControl, stateActions]);
 
-  const commit = useCallback(() => {
-    pushToHistory(stateRef.current);
-  }, [pushToHistory]);
+  // Controls call change() then commit() in one event; defer the snapshot until that
+  // change has rendered so history never records the pre-edit document.
+  const [commitRequest, setCommitRequest] = useState(0);
+  const commit = useCallback(() => setCommitRequest((n) => n + 1), []);
+  useEffect(() => {
+    if (commitRequest > 0) pushToHistory(stateRef.current);
+  }, [commitRequest, pushToHistory]);
 
   const enhancedHistory = useMemo(
     () => ({

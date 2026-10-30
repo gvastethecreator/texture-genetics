@@ -11,6 +11,7 @@ import {
   generateRandomParams,
   catalogTextureTypes,
 } from "../logic/randomizer";
+import { sessionUiFrom } from "./sessionUi";
 
 const VALID_VIEW_MODES = new Set<number>(
   Object.values(ViewMode).filter((value): value is number => typeof value === "number"),
@@ -76,6 +77,13 @@ export const useAppState = (props: {
 
   // --- ACTIONS ---
 
+  // Discrete document edits land as one history entry holding the new document.
+  const applyCommitted = useCallback((next: AppState) => {
+    stateRef.current = next;
+    setState(next);
+    onHistoryRef.current(next);
+  }, []);
+
   const updateState = useCallback((partial: Partial<AppState>) => {
     const cleanPartial = sanitizeValue(partial);
     if (cleanPartial == null) return;
@@ -127,94 +135,88 @@ export const useAppState = (props: {
     }
   }, []);
 
-  const selectTexture = useCallback((type: TextureType) => {
-    setState((prev) => ({ ...prev, textureType: type }));
-  }, []);
+  const selectTexture = useCallback(
+    (type: TextureType) => applyCommitted({ ...stateRef.current, textureType: type }),
+    [applyCommitted],
+  );
 
   const randomize = useCallback(() => {
-    setState((prev) => {
-      onHistoryRef.current(prev);
-      const randomState = generateSmartRandomState(prev);
-      return {
-        ...randomState,
-        camera: prev.camera,
-        isSettingsOpen: prev.isSettingsOpen,
-        isCodeOpen: prev.isCodeOpen,
-        isShortcutsOpen: prev.isShortcutsOpen,
-        isFullscreen: prev.isFullscreen,
-      };
+    const prev = stateRef.current;
+    applyCommitted({
+      ...generateSmartRandomState(prev),
+      camera: prev.camera,
+      ...sessionUiFrom(prev),
     });
-  }, []);
+  }, [applyCommitted]);
+
+  /** Adopt a variation generated from the current document (genetics picker). */
+  const adoptVariant = useCallback(
+    (variant: AppState) => {
+      const prev = stateRef.current;
+      applyCommitted({ ...variant, camera: prev.camera, ...sessionUiFrom(prev) });
+    },
+    [applyCommitted],
+  );
 
   const randomizeParams = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      params: { ...prev.params, ...generateRandomParams() },
-    }));
-  }, []);
+    const prev = stateRef.current;
+    applyCommitted({ ...prev, params: { ...prev.params, ...generateRandomParams() } });
+  }, [applyCommitted]);
 
   const randomizePalette = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      params: { ...prev.params, palette: generateHarmoniousPalette() },
-    }));
-  }, []);
+    const prev = stateRef.current;
+    applyCommitted({ ...prev, params: { ...prev.params, palette: generateHarmoniousPalette() } });
+  }, [applyCommitted]);
 
   const randomizePatternSelection = useCallback(() => {
     const validTypes = catalogTextureTypes();
     const randomType = validTypes[Math.floor(Math.random() * validTypes.length)];
-    setState((prev) => ({ ...prev, textureType: randomType }));
-  }, []);
+    applyCommitted({ ...stateRef.current, textureType: randomType });
+  }, [applyCommitted]);
 
-  const loadPreset = useCallback((presetState: Partial<AppState>) => {
-    const cleanPreset = sanitizeValue(presetState);
-    if (cleanPreset == null) return;
+  const loadPreset = useCallback(
+    (presetState: Partial<AppState>) => {
+      const cleanPreset = sanitizeValue(presetState);
+      if (cleanPreset == null) return;
 
-    if (cleanPreset.params) {
-      if (!cleanPreset.params.palette || cleanPreset.params.palette.length === 0) {
-        const c1 = cleanPreset.params.color1 || "#ffffff";
-        const c2 = cleanPreset.params.color2 || "#000000";
-        cleanPreset.params.palette = [
-          { color: c1, enabled: true },
-          { color: c2, enabled: true },
-          { color: "#10B981", enabled: false },
-          { color: "#F59E0B", enabled: false },
-          { color: "#EF4444", enabled: false },
-          { color: "#EC4899", enabled: false },
-          { color: "#6366F1", enabled: false },
-          { color: "#ffffff", enabled: false },
-        ];
+      if (cleanPreset.params) {
+        if (!cleanPreset.params.palette || cleanPreset.params.palette.length === 0) {
+          const c1 = cleanPreset.params.color1 || "#ffffff";
+          const c2 = cleanPreset.params.color2 || "#000000";
+          cleanPreset.params.palette = [
+            { color: c1, enabled: true },
+            { color: c2, enabled: true },
+            { color: "#10B981", enabled: false },
+            { color: "#F59E0B", enabled: false },
+            { color: "#EF4444", enabled: false },
+            { color: "#EC4899", enabled: false },
+            { color: "#6366F1", enabled: false },
+            { color: "#ffffff", enabled: false },
+          ];
+        }
       }
-    }
 
-    setState((prev) => {
-      onHistoryRef.current(prev);
+      const prev = stateRef.current;
       const merged = mergeEditorDocument(INITIAL_STATE, cleanPreset, {
         preserveSessionUi: false,
       });
-      return {
+      applyCommitted({
         ...merged,
         viewMode: prev.viewMode,
         geometry: prev.geometry,
         customModel: prev.customModel,
         settings: prev.settings,
         camera: prev.camera,
-        isSettingsOpen: prev.isSettingsOpen,
-        isCodeOpen: prev.isCodeOpen,
-        isShortcutsOpen: prev.isShortcutsOpen,
-        isFullscreen: prev.isFullscreen,
-      };
-    });
-  }, []);
+        ...sessionUiFrom(prev),
+      });
+    },
+    [applyCommitted],
+  );
 
   const resetState = useCallback(() => {
-    onHistoryRef.current(stateRef.current);
-    setState((prev) => ({
-      ...INITIAL_STATE,
-      settings: prev.settings,
-      camera: prev.camera, // Keep camera
-    }));
-  }, []);
+    const prev = stateRef.current;
+    applyCommitted({ ...INITIAL_STATE, settings: prev.settings, camera: prev.camera });
+  }, [applyCommitted]);
 
   const actions = useMemo(
     () => ({
@@ -225,6 +227,7 @@ export const useAppState = (props: {
       updateParamAnimation,
       selectTexture,
       randomize,
+      adoptVariant,
       randomizeParams,
       randomizePalette,
       randomizePatternSelection,
@@ -239,6 +242,7 @@ export const useAppState = (props: {
       updateParamAnimation,
       selectTexture,
       randomize,
+      adoptVariant,
       randomizeParams,
       randomizePalette,
       randomizePatternSelection,

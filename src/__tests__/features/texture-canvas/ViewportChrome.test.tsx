@@ -5,7 +5,7 @@ import { GeometryType, ViewMode } from "@/core/types/types";
 import { mockAppState } from "@/__tests__/helpers";
 
 describe("ViewportChrome", () => {
-  it("changes view mode and geometry from toolbar buttons", () => {
+  it("changes view mode from the toolbar", () => {
     const updateState = vi.fn();
     render(
       <ViewportChrome
@@ -13,13 +13,9 @@ describe("ViewportChrome", () => {
         updateState={updateState}
         zoomLevel={100}
         controlsHandle={{ current: null }}
-        modelInputRef={{ current: null }}
-        onModelUpload={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Normal" }));
     expect(updateState).toHaveBeenCalledWith({ viewMode: ViewMode.NORMAL });
-    fireEvent.click(screen.getByRole("button", { name: "Sphere" }));
-    expect(updateState).toHaveBeenCalledWith({ geometry: GeometryType.SPHERE });
   });
 });

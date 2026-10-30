@@ -3,19 +3,10 @@ import {
   ZoomIn,
   ZoomOut,
   Maximize,
-  Square,
-  Box,
-  Circle,
-  Cylinder,
-  Smartphone,
-  Upload,
   Palette,
   Activity,
   AlignVerticalJustifyCenter,
   Grid,
-  Type,
-  PenTool,
-  Image,
   Sparkles,
 } from "lucide-react";
 import { AppState, GeometryType, ViewMode } from "../../core/types/types";
@@ -26,8 +17,6 @@ interface ViewportChromeProps {
   updateState: (s: Partial<AppState>) => void;
   zoomLevel: number;
   controlsHandle: React.MutableRefObject<CameraHandler | null>;
-  modelInputRef: React.RefObject<HTMLInputElement | null>;
-  onModelUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export const ViewportChrome: React.FC<ViewportChromeProps> = ({
@@ -35,8 +24,6 @@ export const ViewportChrome: React.FC<ViewportChromeProps> = ({
   updateState,
   zoomLevel,
   controlsHandle,
-  modelInputRef,
-  onModelUpload,
 }) => (
   <>
     {appState.geometry !== GeometryType.BACKGROUND && (
@@ -119,50 +106,6 @@ export const ViewportChrome: React.FC<ViewportChromeProps> = ({
           <item.icon size={14} />
         </button>
       ))}
-    </div>
-
-    <div className="absolute bottom-14 left-4 z-10 flex gap-1 rounded-lg border border-white/5 bg-black/40 p-1 backdrop-blur-md">
-      {(
-        [
-          { type: GeometryType.BACKGROUND, icon: Image, label: "Background" },
-          { type: GeometryType.PLANE, icon: Square, label: "Plane" },
-          { type: GeometryType.CUBE, icon: Box, label: "Cube" },
-          { type: GeometryType.SPHERE, icon: Circle, label: "Sphere" },
-          { type: GeometryType.CYLINDER, icon: Cylinder, label: "Cylinder" },
-          { type: GeometryType.CARD, icon: Smartphone, label: "Card" },
-          { type: GeometryType.SVG, icon: PenTool, label: "SVG" },
-          { type: GeometryType.TEXT, icon: Type, label: "Text" },
-        ] as const
-      ).map((item) => (
-        <button
-          key={item.type}
-          type="button"
-          aria-label={item.label}
-          aria-pressed={appState.geometry === item.type}
-          onClick={() => updateState({ geometry: item.type })}
-          className={`rounded p-1.5 transition-all ${appState.geometry === item.type ? "bg-white text-black shadow-sm" : "text-gray-400 hover:bg-white/10 hover:text-white"}`}
-          title={item.type}
-        >
-          <item.icon size={14} />
-        </button>
-      ))}
-      <div className="mx-1 h-4 w-px self-center bg-white/20" />
-      <input
-        type="file"
-        ref={modelInputRef}
-        onChange={onModelUpload}
-        accept=".obj,.gltf,.glb,.svg"
-        className="hidden"
-      />
-      <button
-        type="button"
-        aria-label="Upload custom model"
-        onClick={() => modelInputRef.current?.click()}
-        className={`rounded p-1.5 transition-all ${appState.geometry === GeometryType.CUSTOM ? "bg-white text-black shadow-sm" : "text-gray-400 hover:bg-white/10 hover:text-white"}`}
-        title="Upload Custom Model"
-      >
-        <Upload size={14} />
-      </button>
     </div>
   </>
 );
