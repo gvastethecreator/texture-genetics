@@ -19,4 +19,18 @@ describe("mutateState", () => {
     }
     expect(JSON.stringify(parent)).toBe(snapshot);
   });
+
+  it("changes at least one visible gene in every child, even at zero strength", () => {
+    const parent = mockAppState();
+    for (let i = 0; i < 50; i += 1) {
+      const child = mutateState(parent, 0);
+      const visibleChange =
+        child.textureType !== parent.textureType ||
+        JSON.stringify(child.params.palette) !== JSON.stringify(parent.params.palette) ||
+        child.params.distortion !== parent.params.distortion ||
+        child.transform.angle !== parent.transform.angle ||
+        child.symmetry !== parent.symmetry;
+      expect(visibleChange).toBe(true);
+    }
+  });
 });

@@ -30,19 +30,19 @@ const createPresetId = (): string => {
 };
 
 interface PresetManagerProps {
-  initialState: AppState;
+  getState: () => AppState;
   onLoadPreset: (state: Partial<AppState>) => void;
   addToast: (type: "success" | "error" | "info", message: string) => void;
 }
 
-export const usePresetManager = ({ initialState, onLoadPreset, addToast }: PresetManagerProps) => {
+export const usePresetManager = ({ getState, onLoadPreset, addToast }: PresetManagerProps) => {
   const [userPresets, setUserPresets] = useState<UserPreset[]>([]);
   const userPresetsRef = useRef<UserPreset[]>([]);
   const mutationQueueRef = useRef<Promise<void>>(Promise.resolve());
-  const stateRef = useRef(initialState);
+  const getStateRef = useRef(getState);
   const onLoadPresetRef = useRef(onLoadPreset);
   const addToastRef = useRef(addToast);
-  stateRef.current = initialState;
+  getStateRef.current = getState;
   onLoadPresetRef.current = onLoadPreset;
   addToastRef.current = addToast;
 
@@ -128,7 +128,7 @@ export const usePresetManager = ({ initialState, onLoadPreset, addToast }: Prese
 
   const saveUserPreset = useCallback(
     async (name: string) => {
-      const document = stateRef.current;
+      const document = getStateRef.current();
       try {
         const normalizedName = name.trim();
         if (normalizedName.length === 0 || normalizedName.length > MAX_PRESET_NAME_LENGTH) {
@@ -194,7 +194,7 @@ export const usePresetManager = ({ initialState, onLoadPreset, addToast }: Prese
 
   const exportPresets = useCallback(() => {
     try {
-      const documentState = stateRef.current;
+      const documentState = getStateRef.current();
       const stored = userPresetsRef.current;
       const source =
         stored.length > 0

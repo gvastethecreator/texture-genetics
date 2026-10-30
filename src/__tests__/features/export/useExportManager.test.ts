@@ -28,7 +28,7 @@ describe("useExportManager", () => {
       }),
     );
     const onError = vi.fn();
-    const { result } = renderHook(() => useExportManager(mockAppState(), { onError }));
+    const { result } = renderHook(() => useExportManager(() => mockAppState(), { onError }));
 
     let first!: Promise<void>;
     let second!: Promise<void>;
@@ -50,7 +50,9 @@ describe("useExportManager", () => {
     mocks.generateGif.mockResolvedValueOnce(new Blob([], { type: "image/gif" }));
     const onSuccess = vi.fn();
     const onError = vi.fn();
-    const { result } = renderHook(() => useExportManager(mockAppState(), { onSuccess, onError }));
+    const { result } = renderHook(() =>
+      useExportManager(() => mockAppState(), { onSuccess, onError }),
+    );
 
     await act(async () => result.current.generateGif());
 
@@ -66,7 +68,7 @@ describe("useExportManager", () => {
       return new Blob(["gif"], { type: "image/gif" });
     });
     const first = mockAppState({ animate: false });
-    const { result, rerender } = renderHook(({ state }) => useExportManager(state, {}), {
+    const { result, rerender } = renderHook(({ state }) => useExportManager(() => state, {}), {
       initialProps: { state: first },
     });
 

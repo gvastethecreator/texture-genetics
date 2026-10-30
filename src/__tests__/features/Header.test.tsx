@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { Header } from "../../features/ui/Header";
-import { mockAppState, mockHistory, mockHeaderActions } from "../helpers";
+import { mockHistory, mockHeaderActions } from "../helpers";
 
 describe("Header", () => {
   it("renders the app logo/title", () => {
     render(
       <Header
-        state={mockAppState()}
+        gridOverlay={false}
         userPresets={[]}
         actions={mockHeaderActions()}
         history={mockHistory()}
@@ -24,7 +24,7 @@ describe("Header", () => {
     const toggleLeft = vi.fn();
     render(
       <Header
-        state={mockAppState()}
+        gridOverlay={false}
         userPresets={[]}
         actions={mockHeaderActions()}
         history={mockHistory()}
@@ -42,7 +42,7 @@ describe("Header", () => {
     const actions = mockHeaderActions();
     render(
       <Header
-        state={mockAppState()}
+        gridOverlay={false}
         userPresets={[]}
         actions={actions}
         history={mockHistory()}
@@ -61,7 +61,7 @@ describe("Header", () => {
     const onExport = vi.fn();
     render(
       <Header
-        state={mockAppState()}
+        gridOverlay={false}
         userPresets={[]}
         actions={mockHeaderActions()}
         history={mockHistory()}
@@ -82,7 +82,7 @@ describe("Header", () => {
     const actions = mockHeaderActions();
     render(
       <Header
-        state={mockAppState()}
+        gridOverlay={false}
         userPresets={[]}
         actions={actions}
         history={mockHistory()}
@@ -102,7 +102,7 @@ describe("Header", () => {
     const actions = mockHeaderActions();
     render(
       <Header
-        state={mockAppState()}
+        gridOverlay={false}
         userPresets={[]}
         actions={actions}
         history={mockHistory()}
@@ -123,7 +123,7 @@ describe("Header", () => {
     const actions = mockHeaderActions();
     render(
       <Header
-        state={mockAppState()}
+        gridOverlay={false}
         userPresets={[{ id: "1", name: "Look", date: 1, state: {} }]}
         actions={actions}
         history={mockHistory()}

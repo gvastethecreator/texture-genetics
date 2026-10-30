@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from "react";
-import { AppState } from "../../core/types/types";
+import { type EditorStore, useEditorState, WithEditorState } from "../../core/state/editorStore";
 import { Header } from "../ui/Header";
 import { StatusBar } from "../status-bar/StatusBar";
 import type { CreationExportActions, CreationStageId } from "../controls-panel/CreationPanel";
@@ -17,7 +17,7 @@ type EditorHistory = React.ComponentProps<typeof Header>["history"] &
   React.ComponentProps<typeof CreationPanel>["history"];
 
 interface WorkbenchLayoutProps {
-  state: AppState;
+  store: EditorStore;
   userPresets: UserPreset[];
   actions: EditorActions;
   history: EditorHistory;
@@ -30,6 +30,7 @@ interface WorkbenchLayoutProps {
   onStageChange: (stage: CreationStageId) => void;
   onEvolve: () => void;
   onExport: () => void;
+  isRandomizing?: boolean;
   canvas: React.ReactNode;
   isGenerating: boolean;
   progress: number;
@@ -39,7 +40,7 @@ interface WorkbenchLayoutProps {
 }
 
 export const WorkbenchLayout: React.FC<WorkbenchLayoutProps> = ({
-  state,
+  store,
   userPresets,
   actions,
   history,
@@ -52,85 +53,99 @@ export const WorkbenchLayout: React.FC<WorkbenchLayoutProps> = ({
   onStageChange,
   onEvolve,
   onExport,
+  isRandomizing = false,
   canvas,
   isGenerating,
   progress,
   activeTaskName,
   renderer,
   exportActions,
-}) => (
-  <div className="flex h-screen w-screen flex-col overflow-hidden bg-bg font-sans text-gray-200">
-    <Header
-      state={state}
-      userPresets={userPresets}
-      actions={actions}
-      history={history}
-      toggleLeftPanel={togglePanel}
-      leftPanelOpen={showPanel}
-      onEvolve={onEvolve}
-      onExport={onExport}
-    />
+}) => {
+  // Shell subscribes only to the header flag; each panel subscribes on its own.
+  const gridOverlay = useEditorState(store, (state) => state.gridOverlay);
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-bg font-sans text-gray-200">
+      <Header
+        gridOverlay={gridOverlay}
+        userPresets={userPresets}
+        actions={actions}
+        history={history}
+        toggleLeftPanel={togglePanel}
+        leftPanelOpen={showPanel}
+        onEvolve={onEvolve}
+        onExport={onExport}
+        isRandomizing={isRandomizing}
+      />
 
-    <div className="relative flex h-full w-full flex-1 overflow-hidden">
-      {isCompactWorkbench && showPanel && (
-        <button
-          type="button"
-          aria-label="Close inspector"
-          onClick={onClosePanel}
-          className="absolute inset-0 z-30 bg-black/55 backdrop-blur-[2px] motion-reduce:backdrop-blur-none"
-        />
-      )}
-      <div
-        ref={panelRef}
-        id="texture-tools-panel"
-        role={isCompactWorkbench ? "dialog" : undefined}
-        aria-modal={isCompactWorkbench ? true : undefined}
-        aria-label="Texture tools"
-        tabIndex={isCompactWorkbench ? -1 : undefined}
-        aria-hidden={!showPanel}
-        inert={!showPanel}
-        className={`${isCompactWorkbench ? "absolute inset-y-0 left-0 z-40 w-[min(22rem,calc(100vw-3rem))] shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none" : `relative z-20 shrink-0 ${showPanel ? "w-[22rem]" : "w-0"}`} ${showPanel ? "translate-x-0" : "-translate-x-full"} overflow-hidden border-r border-border bg-panel`}
-      >
-        <div className="h-full w-full min-w-[22rem] overflow-hidden">
-          <Suspense fallback={null}>
-            <CreationPanel
-              state={state}
-              userPresets={userPresets}
-              actions={actions}
-              history={history}
-              activeStage={activeStage}
-              onStageChange={onStageChange}
-              onEvolve={onEvolve}
-              isGenerating={isGenerating}
-              exportActions={exportActions}
-            />
-          </Suspense>
-        </div>
-      </div>
-
-      <div className="relative min-h-0 min-w-0 flex-1 bg-[#111216]">
-        <div className="absolute inset-0 h-full w-full overflow-hidden">{canvas}</div>
-        {isGenerating && (
-          <div
-            role="status"
-            aria-live="polite"
-            aria-label={`Exporting ${activeTaskName ?? "file"}, ${progress}% complete`}
-            className="absolute bottom-16 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-accent-primary/30 bg-black/80 px-6 py-2 shadow-2xl backdrop-blur"
-          >
-            <div className="h-4 w-4 animate-spin rounded-full border-2 border-t-accent-primary border-r-accent-primary border-b-transparent border-l-transparent" />
-            <span className="font-mono text-xs font-bold text-white">
-              EXPORTING {activeTaskName ? activeTaskName.toUpperCase() : "FILE"}... {progress}%
-            </span>
-          </div>
-        )}
-        <div className="absolute right-0 bottom-0 left-0 z-10">
-          <StatusBar
-            state={state}
-            renderer={renderer}
-            onToggleAnimate={() => actions.updateState({ animate: !state.animate })}
+      <div className="relative flex h-full w-full flex-1 overflow-hidden">
+        {isCompactWorkbench && showPanel && (
+          <button
+            type="button"
+            aria-label="Close inspector"
+            onClick={onClosePanel}
+            className="absolute inset-0 z-30 bg-black/55 backdrop-blur-[2px] motion-reduce:backdrop-blur-none"
           />
+        )}
+        <div
+          ref={panelRef}
+          id="texture-tools-panel"
+          role={isCompactWorkbench ? "dialog" : undefined}
+          aria-modal={isCompactWorkbench ? true : undefined}
+          aria-label="Texture tools"
+          tabIndex={isCompactWorkbench ? -1 : undefined}
+          aria-hidden={!showPanel}
+          inert={!showPanel}
+          className={`${isCompactWorkbench ? "absolute inset-y-0 left-0 z-40 w-[min(22rem,calc(100vw-3rem))] shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none" : `relative z-20 shrink-0 ${showPanel ? "w-[22rem]" : "w-0"}`} ${showPanel ? "translate-x-0" : "-translate-x-full"} overflow-hidden border-r border-border bg-panel`}
+        >
+          <div className="h-full w-full min-w-[22rem] overflow-hidden">
+            <Suspense fallback={null}>
+              <WithEditorState store={store}>
+                {(state) => (
+                  <CreationPanel
+                    state={state}
+                    userPresets={userPresets}
+                    actions={actions}
+                    history={history}
+                    activeStage={activeStage}
+                    onStageChange={onStageChange}
+                    onEvolve={onEvolve}
+                    isGenerating={isGenerating}
+                    exportActions={exportActions}
+                  />
+                )}
+              </WithEditorState>
+            </Suspense>
+          </div>
+        </div>
+
+        <div className="relative min-h-0 min-w-0 flex-1 bg-[#111216]">
+          <div className="absolute inset-0 h-full w-full overflow-hidden">{canvas}</div>
+          {isGenerating && (
+            <div
+              role="status"
+              aria-live="polite"
+              aria-label={`Exporting ${activeTaskName ?? "file"}, ${progress}% complete`}
+              className="absolute bottom-16 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-accent-primary/30 bg-black/80 px-6 py-2 shadow-2xl backdrop-blur"
+            >
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-t-accent-primary border-r-accent-primary border-b-transparent border-l-transparent" />
+              <span className="font-mono text-xs font-bold text-white">
+                EXPORTING {activeTaskName ? activeTaskName.toUpperCase() : "FILE"}... {progress}%
+              </span>
+            </div>
+          )}
+          <div className="absolute right-0 bottom-0 left-0 z-10">
+            <WithEditorState store={store}>
+              {(state) => (
+                <StatusBar
+                  state={state}
+                  renderer={renderer}
+                  onToggleAnimate={() => actions.updateState({ animate: !state.animate })}
+                />
+              )}
+            </WithEditorState>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-);
+  );
+};

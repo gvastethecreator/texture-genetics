@@ -43,7 +43,7 @@ describe("usePresetManager", () => {
     );
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast: vi.fn(),
       }),
@@ -65,7 +65,7 @@ describe("usePresetManager", () => {
     const addToast = vi.fn();
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast,
       }),
@@ -100,7 +100,7 @@ describe("usePresetManager", () => {
     const addToast = vi.fn();
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast,
       }),
@@ -122,7 +122,7 @@ describe("usePresetManager", () => {
     const addToast = vi.fn();
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast,
       }),
@@ -151,7 +151,7 @@ describe("usePresetManager", () => {
     const addToast = vi.fn();
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast,
       }),
@@ -177,7 +177,7 @@ describe("usePresetManager", () => {
     const addToast = vi.fn();
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast,
       }),
@@ -199,7 +199,7 @@ describe("usePresetManager", () => {
     const addToast = vi.fn();
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast,
       }),
@@ -218,7 +218,7 @@ describe("usePresetManager", () => {
   it("persists complete independent state for consecutive presets", async () => {
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast: vi.fn(),
       }),
@@ -244,7 +244,7 @@ describe("usePresetManager", () => {
     idbMocks.set.mockImplementationOnce(() => firstWrite.promise).mockResolvedValueOnce(undefined);
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast: vi.fn(),
       }),
@@ -286,7 +286,7 @@ describe("usePresetManager", () => {
     const addToast = vi.fn();
     const { result } = renderHook(() =>
       usePresetManager({
-        initialState: mockAppState(),
+        getState: () => mockAppState(),
         onLoadPreset: vi.fn(),
         addToast,
       }),

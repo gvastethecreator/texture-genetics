@@ -1,7 +1,11 @@
 import * as THREE from "three";
 import { AppState, TextureType, PaletteColor, ShaderParams } from "../types/types";
 import { DEFAULTS } from "../constants";
-import { PATTERN_MANIFEST, PATTERN_MANIFEST_BY_TYPE } from "../../data/patternManifest";
+import {
+  PATTERN_CATEGORIES,
+  PATTERN_MANIFEST,
+  PATTERN_MANIFEST_BY_TYPE,
+} from "../../data/patternManifest";
 
 const randomRange = (min: number, max: number) => Math.random() * (max - min) + min;
 const randomBool = (chance = 0.5) => Math.random() < chance;
@@ -185,13 +189,10 @@ export const generateSmartRandomState = (current: AppState): AppState => {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-const CORE_PARAM_RANGES = {
-  scale: { min: 0.1, max: 10 },
-  intensity: { min: 0, max: 3 },
-  factor: { min: 0, max: 1 },
-  detail: { min: 0, max: 1 },
-  distortion: { min: 0, max: 2 },
-} as const;
+const pick = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
+
+const jitter = (value: number, min: number, max: number, amount: number) =>
+  clamp(value + (Math.random() * 2 - 1) * amount * (max - min), min, max);
 
 const DYNAMIC_KEYS = [
   "p1",
@@ -211,56 +212,126 @@ const DYNAMIC_KEYS = [
   "p15",
 ] as const;
 
-const jitter = (value: number, range: { min: number; max: number }, strength: number) =>
-  clamp(value + (Math.random() * 2 - 1) * strength * (range.max - range.min), range.min, range.max);
+/** Gene groups a child can inherit changes in. Each child mutates several at once. */
+export const MUTATION_GROUPS = ["pattern", "params", "palette", "warp", "material"] as const;
+export type MutationGroup = (typeof MUTATION_GROUPS)[number];
 
-/**
- * Return a sibling of `current`: same pattern family, nudged parameters and colors.
- * `strength` (0-1) scales how far each gene may drift; higher values may also swap
- * the palette or the pattern itself.
- */
-export const mutateState = (current: AppState, strength = 0.3): AppState => {
-  const ranges = PATTERN_MANIFEST_BY_TYPE[current.textureType]?.definition.ranges ?? {};
-  const params = { ...current.params };
+/** Map the 0-1 UI strength to a drift that is always visible on screen. */
+export const effectiveMutation = (strength: number) => 0.25 + 0.75 * clamp(strength, 0, 1);
 
-  for (const [key, range] of Object.entries(CORE_PARAM_RANGES)) {
-    const k = key as keyof typeof CORE_PARAM_RANGES;
-    params[k] = jitter(params[k], range, strength * 0.5);
-  }
+const mutatePattern = (state: AppState, drift: number): AppState => {
+  const family = PATTERN_CATEGORIES.find((category) => category.types.includes(state.textureType));
+  const pool =
+    family && family.types.length > 1 && Math.random() > drift * 0.6
+      ? family.types
+      : catalogTextureTypes();
+  const others = pool.filter((type) => type !== state.textureType);
+  return {
+    ...state,
+    textureType: others.length > 0 ? pick(others) : state.textureType,
+    params: { ...state.params, ...generateRandomParams() },
+  };
+};
+
+const mutateParams = (state: AppState, drift: number): AppState => {
+  const ranges = PATTERN_MANIFEST_BY_TYPE[state.textureType]?.definition.ranges ?? {};
+  const params = { ...state.params };
+  params.scale = jitter(params.scale, 0.3, 6, drift * 0.5);
+  params.intensity = jitter(params.intensity, 0.3, 2, drift * 0.4);
+  params.factor = jitter(params.factor, 0, 1, drift);
+  params.detail = jitter(params.detail, 0, 1, drift);
   for (const key of DYNAMIC_KEYS) {
     const range = ranges[key];
-    params[key] = jitter(params[key], { min: range?.min ?? 0, max: range?.max ?? 1 }, strength);
+    params[key] = jitter(params[key], range?.min ?? 0, range?.max ?? 1, drift);
   }
-  if (randomBool(strength)) params.seed = Math.floor(Math.random() * 100);
+  params.seed = Math.floor(Math.random() * 100);
+  return { ...state, params };
+};
 
-  if (randomBool(strength * 0.5)) {
-    params.palette = generateHarmoniousPalette();
+const mutatePalette = (state: AppState, drift: number): AppState => {
+  let palette = state.params.palette;
+  if (randomBool(drift * 0.6)) {
+    palette = generateHarmoniousPalette();
   } else {
-    const hueShift = (Math.random() * 2 - 1) * strength * 0.15;
-    params.palette = params.palette.map((entry) =>
-      entry.enabled
-        ? {
-            ...entry,
-            color: "#" + new THREE.Color(entry.color).offsetHSL(hueShift, 0, 0).getHexString(),
-          }
-        : entry,
-    );
+    // Rotate hue far enough to read as a new colorway; shuffle order to move bands.
+    const hueShift = (randomBool() ? 1 : -1) * randomRange(0.08, 0.5) * drift;
+    const lightShift = randomRange(-0.15, 0.15) * drift;
+    const enabled = palette
+      .filter((entry) => entry.enabled)
+      .map((entry) => ({
+        ...entry,
+        color: "#" + new THREE.Color(entry.color).offsetHSL(hueShift, 0, lightShift).getHexString(),
+      }));
+    if (randomBool(drift)) enabled.reverse();
+    palette = [...enabled, ...palette.filter((entry) => !entry.enabled)];
   }
-  const firstEnabled = params.palette.filter((entry) => entry.enabled);
-  if (firstEnabled[0]) params.color1 = firstEnabled[0].color;
-  if (firstEnabled[1]) params.color2 = firstEnabled[1].color;
+  const active = palette.filter((entry) => entry.enabled);
+  return {
+    ...state,
+    params: {
+      ...state.params,
+      palette,
+      color1: active[0]?.color ?? state.params.color1,
+      color2: active[1]?.color ?? state.params.color2,
+    },
+  };
+};
 
-  const textureType = randomBool(strength * 0.2)
-    ? catalogTextureTypes()[randomInt(0, catalogTextureTypes().length - 1)]
-    : current.textureType;
-
-  const blending = current.blending.enabled
+const mutateWarp = (state: AppState, drift: number): AppState => ({
+  ...state,
+  params: { ...state.params, distortion: jitter(state.params.distortion, 0, 1.2, drift) + 0.05 },
+  transform: {
+    ...state.transform,
+    angle: (state.transform.angle + randomRange(-90, 90) * drift) % 360,
+  },
+  symmetry: randomBool(drift * 0.4)
     ? {
-        ...current.blending,
-        opacity: jitter(current.blending.opacity, { min: 0, max: 1 }, strength * 0.5),
-        scale: jitter(current.blending.scale, { min: 0.1, max: 5 }, strength * 0.5),
+        ...state.symmetry,
+        enabled: !state.symmetry.enabled,
+        segments: randomInt(3, 10),
+        rotation: randomRange(0, 360),
       }
-    : current.blending;
+    : state.symmetry,
+});
 
-  return { ...current, textureType, params, blending };
+const mutateMaterial = (state: AppState, drift: number): AppState => ({
+  ...state,
+  normalMap: { ...state.normalMap, strength: jitter(state.normalMap.strength, 0, 5, drift) },
+  environment: {
+    ...state.environment,
+    roughness: jitter(state.environment.roughness, 0, 1, drift),
+    metalness: jitter(state.environment.metalness, 0, 1, drift),
+  },
+});
+
+const MUTATORS: Record<MutationGroup, (state: AppState, drift: number) => AppState> = {
+  pattern: mutatePattern,
+  params: mutateParams,
+  palette: mutatePalette,
+  warp: mutateWarp,
+  material: mutateMaterial,
+};
+
+/** Groups that change the albedo enough to read in a thumbnail. */
+const VISIBLE_GROUPS: readonly MutationGroup[] = ["pattern", "palette", "warp"];
+
+/** Choose 2-4 gene groups (more at higher strength), always at least one visible one. */
+export const pickMutationGroups = (strength: number): MutationGroup[] => {
+  const count = 2 + Math.round(clamp(strength, 0, 1) * 2);
+  const groups = new Set<MutationGroup>([pick(VISIBLE_GROUPS)]);
+  while (groups.size < count) groups.add(pick(MUTATION_GROUPS));
+  return [...groups];
+};
+
+/**
+ * Return a sibling of `current` that differs in several gene groups.
+ * `strength` (0-1) comes from the UI slider and maps to a visible drift.
+ */
+export const mutateState = (
+  current: AppState,
+  strength = 0.3,
+  groups: readonly MutationGroup[] = pickMutationGroups(strength),
+): AppState => {
+  const drift = effectiveMutation(strength);
+  return groups.reduce((state, group) => MUTATORS[group](state, drift), current);
 };

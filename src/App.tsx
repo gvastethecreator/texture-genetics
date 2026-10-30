@@ -1,9 +1,11 @@
-import { useState, useRef, useEffect, lazy, Suspense, useCallback } from "react";
+import { useState, useRef, useEffect, lazy, Suspense, useCallback, useMemo } from "react";
 
 // Validate and register the complete cross-renderer pattern catalog at startup.
 import "./data/patternManifest";
 import { createShortcutKeyMap } from "./core/commands";
 import { useTextureEditor } from "./core/state/useTextureEditor";
+import { useEditorState, WithEditorState } from "./core/state/editorStore";
+import { useSmartRandomize } from "./features/genetics/useSmartRandomize";
 import { useExportManager } from "./features/export/useExportManager";
 import { useHotkeys } from "./shared/hooks/useHotkeys";
 import { matchesMediaQuery, useMediaQuery } from "./shared/hooks/useMediaQuery";
@@ -35,7 +37,12 @@ const VariationsModal = lazy(() =>
 );
 
 export default function App() {
-  const { state, history, actions, userPresets, toasts } = useTextureEditor();
+  const { store, history, actions: editorActions, userPresets, toasts } = useTextureEditor();
+  // The shell reads only session flags; panels and canvas subscribe to the document.
+  const isFullscreen = useEditorState(store, (state) => state.isFullscreen);
+  const isSettingsOpen = useEditorState(store, (state) => state.isSettingsOpen);
+  const isCodeOpen = useEditorState(store, (state) => state.isCodeOpen);
+  const isShortcutsOpen = useEditorState(store, (state) => state.isShortcutsOpen);
 
   // New Modular Export Hook
   const {
@@ -49,10 +56,17 @@ export default function App() {
     recordVideo,
     generateHtml,
     generateGlb,
-  } = useExportManager(state, {
-    onSuccess: (msg) => actions.addToast("success", msg),
-    onError: (msg) => actions.addToast("error", msg),
+  } = useExportManager(store.get, {
+    onSuccess: (msg) => editorActions.addToast("success", msg),
+    onError: (msg) => editorActions.addToast("error", msg),
   });
+
+  const { randomize, isRandomizing } = useSmartRandomize(
+    store,
+    editorActions.adoptVariant,
+    isGenerating,
+  );
+  const actions = useMemo(() => ({ ...editorActions, randomize }), [editorActions, randomize]);
 
   const [gl, setGl] = useState<CanvasRenderer | null>(null);
 
@@ -64,21 +78,17 @@ export default function App() {
   const ownedObjectUrlsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    const currentUrls = collectStateObjectUrls(state);
-    syncLiveObjectUrls(ownedObjectUrlsRef.current, currentUrls);
-    ownedObjectUrlsRef.current = currentUrls;
-  }, [
-    state.baseTexture.texture,
-    state.sticker.texture,
-    state.imageAlpha.maskTexture,
-    state.customModel,
-    state.svg.url,
-  ]);
+    const syncUrls = () => {
+      const currentUrls = collectStateObjectUrls(store.get());
+      syncLiveObjectUrls(ownedObjectUrlsRef.current, currentUrls);
+      ownedObjectUrlsRef.current = currentUrls;
+    };
+    syncUrls();
+    return store.subscribe(syncUrls);
+  }, [store]);
 
   const appContainerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef(state);
-  stateRef.current = state;
 
   useEffect(() => {
     setShowPanel(!isCompactWorkbench);
@@ -96,8 +106,8 @@ export default function App() {
   }, []);
 
   const openEvolve = useCallback(() => {
-    if (!isGenerating) setEvolveBase(stateRef.current);
-  }, [isGenerating]);
+    if (!isGenerating) setEvolveBase(store.get());
+  }, [isGenerating, store]);
 
   useModalFocus({
     isOpen: isCompactWorkbench && showPanel,
@@ -111,15 +121,15 @@ export default function App() {
       undo: history.undo,
       redo: history.redo,
       "toggle-animation": () => {
-        if (!state.isSettingsOpen && !state.isCodeOpen && !state.isShortcutsOpen) {
-          actions.updateState({ animate: !state.animate });
+        if (!isSettingsOpen && !isCodeOpen && !isShortcutsOpen) {
+          actions.updateState({ animate: !store.get().animate });
         }
       },
-      randomize: actions.randomize,
+      randomize,
       evolve: openEvolve,
       "toggle-panels": togglePanel,
       "show-shortcuts": () => actions.updateState({ isShortcutsOpen: true }),
-      "exit-fullscreen": state.isFullscreen
+      "exit-fullscreen": isFullscreen
         ? () => actions.updateState({ isFullscreen: false })
         : undefined,
     }),
@@ -127,37 +137,45 @@ export default function App() {
 
   const handleDropJson = (file: File) => actions.importPresets(file);
   const handleDropImage = (file: File) => {
-    const outcome = ingestUserFile(file, state);
+    const outcome = ingestUserFile(file, store.get());
     if (outcome.ok && outcome.patch && Object.keys(outcome.patch).length > 0) {
       actions.updateState(outcome.patch);
     }
     actions.addToast(outcome.toast.type, outcome.toast.message);
   };
   const handleDropUnknown = (file: File) => {
-    const outcome = ingestUserFile(file, state);
+    const outcome = ingestUserFile(file, store.get());
     actions.addToast(outcome.toast.type, outcome.toast.message);
   };
 
   const canvas = (
     <ErrorBoundary>
-      <TextureCanvas appState={state} setGlRef={setGl} updateState={actions.updateState} />
+      <WithEditorState store={store}>
+        {(state) => (
+          <TextureCanvas appState={state} setGlRef={setGl} updateState={actions.updateState} />
+        )}
+      </WithEditorState>
     </ErrorBoundary>
   );
 
-  if (state.isFullscreen) {
+  if (isFullscreen) {
     return (
       <ErrorBoundary>
         <div className="fixed inset-0 z-50 h-full w-full bg-black">
           {canvas}
           <div className="pointer-events-auto absolute top-4 right-4 z-50 flex items-center gap-2">
-            <button
-              type="button"
-              aria-label={state.animate ? "Pause animation" : "Play animation"}
-              onClick={() => actions.updateState({ animate: !state.animate })}
-              className="rounded border border-white/10 bg-black/50 p-2 text-xs font-bold text-white backdrop-blur-md hover:bg-white/20"
-            >
-              {state.animate ? "Pause" : "Play"}
-            </button>
+            <WithEditorState store={store}>
+              {(state) => (
+                <button
+                  type="button"
+                  aria-label={state.animate ? "Pause animation" : "Play animation"}
+                  onClick={() => actions.updateState({ animate: !state.animate })}
+                  className="rounded border border-white/10 bg-black/50 p-2 text-xs font-bold text-white backdrop-blur-md hover:bg-white/20"
+                >
+                  {state.animate ? "Pause" : "Play"}
+                </button>
+              )}
+            </WithEditorState>
             <button
               type="button"
               aria-label="Undo"
@@ -194,7 +212,7 @@ export default function App() {
     <ErrorBoundary>
       <div ref={appContainerRef}>
         <WorkbenchLayout
-          state={state}
+          store={store}
           userPresets={userPresets}
           actions={actions}
           history={history}
@@ -207,6 +225,7 @@ export default function App() {
           onStageChange={setActiveStage}
           onEvolve={openEvolve}
           onExport={openExport}
+          isRandomizing={isRandomizing}
           canvas={canvas}
           isGenerating={isGenerating}
           progress={progress}
@@ -225,20 +244,26 @@ export default function App() {
 
         {/* MODALS & OVERLAYS (lazy-loaded) */}
         <Suspense fallback={null}>
-          {state.isSettingsOpen && (
-            <SettingsModal
-              isOpen={state.isSettingsOpen}
-              onClose={() => actions.updateState({ isSettingsOpen: false })}
-              state={state}
-              updateSettings={(s) => actions.updateState({ settings: { ...state.settings, ...s } })}
-            />
+          {isSettingsOpen && (
+            <WithEditorState store={store}>
+              {(state) => (
+                <SettingsModal
+                  isOpen
+                  onClose={() => actions.updateState({ isSettingsOpen: false })}
+                  state={state}
+                  updateSettings={(s) =>
+                    actions.updateState({ settings: { ...state.settings, ...s } })
+                  }
+                />
+              )}
+            </WithEditorState>
           )}
 
-          {state.isCodeOpen && (
+          {isCodeOpen && (
             <CodeViewerModal
-              isOpen={state.isCodeOpen}
+              isOpen
               onClose={() => actions.updateState({ isCodeOpen: false })}
-              state={state}
+              state={store.get()}
             />
           )}
 
@@ -253,9 +278,9 @@ export default function App() {
             />
           )}
 
-          {state.isShortcutsOpen && (
+          {isShortcutsOpen && (
             <ShortcutsModal
-              isOpen={state.isShortcutsOpen}
+              isOpen
               onClose={() => actions.updateState({ isShortcutsOpen: false })}
             />
           )}

@@ -16,7 +16,7 @@ import { AppState, UserPreset } from "../../core/types/types";
 import { APP_NAME } from "../../core/constants";
 
 interface HeaderProps {
-  state: AppState;
+  gridOverlay: boolean;
   userPresets: UserPreset[];
   actions: {
     updateState: (s: Partial<AppState>) => void;
@@ -34,11 +34,12 @@ interface HeaderProps {
   leftPanelOpen: boolean;
   onEvolve: () => void;
   onExport: () => void;
+  isRandomizing?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = memo(
   ({
-    state,
+    gridOverlay,
     userPresets,
     actions,
     history,
@@ -46,6 +47,7 @@ export const Header: React.FC<HeaderProps> = memo(
     leftPanelOpen,
     onEvolve,
     onExport,
+    isRandomizing = false,
   }) => {
     const btnClass =
       "h-8 w-8 flex items-center justify-center rounded-lg bg-[#151515] border border-white/5 text-gray-400 shadow-tactile hover:bg-[#202020] hover:text-white hover:shadow-tactile-hover active:shadow-tactile-active active:translate-y-px transition-[color,background-color,box-shadow,transform] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/80 disabled:cursor-not-allowed disabled:opacity-35";
@@ -123,13 +125,15 @@ export const Header: React.FC<HeaderProps> = memo(
           <button
             type="button"
             onClick={actions.randomize}
+            disabled={isRandomizing}
+            aria-busy={isRandomizing}
             className="group flex h-8 items-center gap-2 rounded-lg border border-black/60 bg-metal-gradient px-3 text-gray-200 shadow-tactile transition-[color,box-shadow,transform] hover:text-white hover:shadow-tactile-hover active:translate-y-px active:shadow-tactile-active"
             title="Smart Randomize (R)"
             aria-label="Randomize texture"
           >
             <Shuffle
               size={14}
-              className="transition-transform duration-500 group-hover:rotate-180"
+              className={`transition-transform duration-500 group-hover:rotate-180 ${isRandomizing ? "animate-spin motion-reduce:animate-none" : ""}`}
             />
             <span className="hidden text-[10px] font-bold tracking-wider sm:inline">RANDOM</span>
           </button>
@@ -167,9 +171,9 @@ export const Header: React.FC<HeaderProps> = memo(
         <div className="flex items-center gap-1 sm:gap-2 lg:gap-3">
           <button
             type="button"
-            onClick={() => actions.updateState({ gridOverlay: !state.gridOverlay })}
-            className={`hidden h-9 items-center gap-2 rounded-lg border px-3 transition-[color,background-color,box-shadow,transform] active:translate-y-px xl:flex ${state.gridOverlay ? "bg-linear-to-b from-gray-200 to-gray-400 text-black border-white shadow-glow-sm" : "bg-[#151515] border-white/5 text-gray-500 hover:text-gray-200 shadow-tactile"}`}
-            aria-pressed={state.gridOverlay}
+            onClick={() => actions.updateState({ gridOverlay: !gridOverlay })}
+            className={`hidden h-9 items-center gap-2 rounded-lg border px-3 transition-[color,background-color,box-shadow,transform] active:translate-y-px xl:flex ${gridOverlay ? "bg-linear-to-b from-gray-200 to-gray-400 text-black border-white shadow-glow-sm" : "bg-[#151515] border-white/5 text-gray-500 hover:text-gray-200 shadow-tactile"}`}
+            aria-pressed={gridOverlay}
           >
             <Grid3X3 size={14} />
             <span className="text-[10px] font-bold">GRID</span>
@@ -217,9 +221,10 @@ export const Header: React.FC<HeaderProps> = memo(
     prev.history.canUndo === next.history.canUndo &&
     prev.history.canRedo === next.history.canRedo &&
     prev.leftPanelOpen === next.leftPanelOpen &&
-    prev.state.gridOverlay === next.state.gridOverlay &&
+    prev.gridOverlay === next.gridOverlay &&
     prev.actions === next.actions &&
     prev.toggleLeftPanel === next.toggleLeftPanel &&
     prev.onEvolve === next.onEvolve &&
-    prev.onExport === next.onExport,
+    prev.onExport === next.onExport &&
+    prev.isRandomizing === next.isRandomizing,
 );

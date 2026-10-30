@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useEffect, useRef, useState } from "react";
+import { useMemo, useCallback, useRef } from "react";
 import { AppState } from "../types/types";
 import { useAppState } from "./useAppState";
 import { useHistoryStack } from "./useHistoryStack";
@@ -22,7 +22,7 @@ export const useTextureEditor = () => {
     historyCallbackRef.current(s);
   }, []);
 
-  const { state, actions: stateActions } = useAppState({
+  const { store, actions: stateActions } = useAppState({
     onStateChangeForHistory,
     onStorageWarning: handleStorageWarning,
   });
@@ -30,8 +30,6 @@ export const useTextureEditor = () => {
   const { history, pushToHistory, historyControl } = useHistoryStack();
 
   historyCallbackRef.current = pushToHistory;
-  const stateRef = useRef(state);
-  stateRef.current = state;
 
   const handleUndo = useCallback(() => {
     const prevState = historyControl.getPrevious();
@@ -49,13 +47,8 @@ export const useTextureEditor = () => {
     }
   }, [historyControl, stateActions]);
 
-  // Controls call change() then commit() in one event; defer the snapshot until that
-  // change has rendered so history never records the pre-edit document.
-  const [commitRequest, setCommitRequest] = useState(0);
-  const commit = useCallback(() => setCommitRequest((n) => n + 1), []);
-  useEffect(() => {
-    if (commitRequest > 0) pushToHistory(stateRef.current);
-  }, [commitRequest, pushToHistory]);
+  // The store updates synchronously, so change() then commit() records the new document.
+  const commit = useCallback(() => pushToHistory(store.get()), [pushToHistory, store]);
 
   const enhancedHistory = useMemo(
     () => ({
@@ -77,7 +70,7 @@ export const useTextureEditor = () => {
   );
 
   const { userPresets, actions: presetActions } = usePresetManager({
-    initialState: state,
+    getState: store.get,
     onLoadPreset,
     addToast,
   });
@@ -94,7 +87,7 @@ export const useTextureEditor = () => {
   );
 
   return {
-    state,
+    store,
     history: enhancedHistory,
     actions,
     userPresets,

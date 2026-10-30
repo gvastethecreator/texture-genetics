@@ -1,12 +1,20 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as Icons from "lucide-react";
-import { AppState, ViewMode } from "../../core/types/types";
+import { AppState } from "../../core/types/types";
 import { mutateState } from "../../core/logic/randomizer";
-import { generateStillImage } from "../export/strategies/imageStrategy";
+import {
+  DUPLICATE_DISTANCE,
+  isFlat,
+  signatureDistance,
+  type ImageSignature,
+} from "../../core/logic/imageSignature";
+import { renderPreview } from "./renderPreview";
 import { useModalFocus } from "../../shared/hooks/useModalFocus";
 
 const VARIATION_COUNT = 8;
 const THUMB_SIZE = 192;
+const MAX_ATTEMPTS = 5;
+const DEFAULT_STRENGTH = 0.4;
 
 interface Variation {
   state: AppState;
@@ -25,7 +33,7 @@ export const VariationsModal: React.FC<VariationsModalProps> = ({ base, onAdopt,
   const runRef = useRef(0);
   const urlsRef = useRef<string[]>([]);
   const [parent, setParent] = useState(base);
-  const [strength, setStrength] = useState(0.3);
+  const [strength, setStrength] = useState(DEFAULT_STRENGTH);
   const [variations, setVariations] = useState<Variation[]>([]);
   const [generation, setGeneration] = useState(1);
   useModalFocus({ isOpen: true, containerRef: contentRef, onClose });
@@ -38,38 +46,50 @@ export const VariationsModal: React.FC<VariationsModalProps> = ({ base, onAdopt,
   const breed = useCallback(async (from: AppState, mutationStrength: number) => {
     const run = ++runRef.current;
     releaseUrls();
-    const next = Array.from({ length: VARIATION_COUNT }, () => ({
-      state: mutateState(from, mutationStrength),
-      url: null,
-    }));
-    setVariations(next);
+    setVariations(Array.from({ length: VARIATION_COUNT }, () => ({ state: from, url: null })));
 
-    // One shared offscreen renderer: render thumbnails in sequence, newest run wins.
-    for (let index = 0; index < next.length; index += 1) {
-      try {
-        const blob = await generateStillImage(
-          {
-            ...next[index].state,
-            resolution: THUMB_SIZE,
-            settings: { ...next[index].state.settings, exportFormat: "png" },
-          },
-          () => {},
-          ViewMode.ALBEDO,
-        );
-        if (run !== runRef.current) return;
-        const url = URL.createObjectURL(blob);
-        urlsRef.current.push(url);
-        setVariations((current) =>
-          current.map((entry, i) => (i === index ? { ...entry, url } : entry)),
-        );
-      } catch (error) {
-        console.error("[Genetics] Thumbnail render failed", error);
+    // One shared offscreen renderer: render in sequence, newest run wins.
+    const seen: ImageSignature[] = [];
+    try {
+      seen.push((await renderPreview(from, THUMB_SIZE)).signature);
+    } catch (error) {
+      console.error("[Genetics] Parent render failed", error);
+    }
+
+    for (let index = 0; index < VARIATION_COUNT; index += 1) {
+      let best: { state: AppState; blob: Blob; signature: ImageSignature; score: number } | null =
+        null;
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+        const candidate = mutateState(from, mutationStrength);
+        try {
+          const preview = await renderPreview(candidate, THUMB_SIZE);
+          if (run !== runRef.current) return;
+          if (isFlat(preview.signature)) continue;
+          // Score = distance to the closest texture already on screen (parent included).
+          const score = Math.min(
+            Infinity,
+            ...seen.map((other) => signatureDistance(preview.signature, other)),
+          );
+          if (!best || score > best.score) best = { state: candidate, ...preview, score };
+          if (score >= DUPLICATE_DISTANCE) break;
+        } catch (error) {
+          console.error("[Genetics] Thumbnail render failed", error);
+        }
       }
+      if (run !== runRef.current) return;
+      if (!best) continue;
+      seen.push(best.signature);
+      const url = URL.createObjectURL(best.blob);
+      urlsRef.current.push(url);
+      const chosen = best.state;
+      setVariations((current) =>
+        current.map((entry, i) => (i === index ? { state: chosen, url } : entry)),
+      );
     }
   }, []);
 
   useEffect(() => {
-    void breed(base, 0.3);
+    void breed(base, DEFAULT_STRENGTH);
     return () => {
       runRef.current += 1;
       releaseUrls();
@@ -119,8 +139,8 @@ export const VariationsModal: React.FC<VariationsModalProps> = ({ base, onAdopt,
               Mutation
               <input
                 type="range"
-                min={0.05}
-                max={0.8}
+                min={0}
+                max={1}
                 step={0.05}
                 value={strength}
                 onChange={(event) => setStrength(Number(event.target.value))}

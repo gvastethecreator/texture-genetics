@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
-  "source_commit": "9954301dbbe2769e5c6098f83a235cfb0c3836e7",
+  "source_commit": "dd3834fdf65708cb4ec88c6b774203021518c735",
   "working_tree_dirty": true,
-  "generated_at": "2026-10-30T18:00:34Z",
-  "generation_id": "63cbd64b78b6444ba66c5024921fce520a3968cd564e3db6ec45ab9003661e1e",
+  "generated_at": "2026-10-30T18:22:47Z",
+  "generation_id": "d3a60eec383e0b3e3d4a649f05d7e5e4d2c03ecbc580824e0011c6ccb443beb2",
   "analysis": {
     "version": "syntax-1",
     "digest": "ae6d608d107619ec3efae990b53b43e523c90e8f5d2c3e86ab86c9e8ec95d260"
@@ -81,8 +81,8 @@
         "path": "src/App.tsx",
         "origin": "tracked",
         "state": "present",
-        "digest": "4c4c22cce85d91c50789eb615cdb436939caa56e8d568dc5148a205617821f89",
-        "size": 9697
+        "digest": "daf6f8ae573f3884ee808dd70277cc35475d9c56770f8e394edb3db8c3892eed",
+        "size": 10785
       },
       {
         "path": "src/__tests__/core/commands.test.ts",
@@ -92,11 +92,18 @@
         "size": 649
       },
       {
-        "path": "src/__tests__/core/logic/mutateState.test.ts",
+        "path": "src/__tests__/core/logic/imageSignature.test.ts",
         "origin": "untracked",
         "state": "present",
-        "digest": "192f88f14f94098a157ee560a41904c80c1dbc01b316f8c34ab544fc31dbc756",
-        "size": 905
+        "digest": "bbd04f6672fa9845bd7c058af4440a80cd32fa5af87874c6d3ac359b46831dfc",
+        "size": 1293
+      },
+      {
+        "path": "src/__tests__/core/logic/mutateState.test.ts",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "701892f6262479854d3b6c2439eff2b0ee4b9a8fd87197b02a61b56c032f70cf",
+        "size": 1501
       },
       {
         "path": "src/__tests__/core/state/documentPersistence.test.ts",
@@ -150,9 +157,16 @@
       {
         "path": "src/__tests__/core/state/useAppState.test.ts",
         "origin": "tracked",
+        "state": "missing",
+        "digest": null,
+        "size": 0
+      },
+      {
+        "path": "src/__tests__/core/state/useAppState.test.tsx",
+        "origin": "untracked",
         "state": "present",
-        "digest": "dbb9f209554748ad19c08e38553bbba9eeff9029fef010892919063e5e62d17b",
-        "size": 2086
+        "digest": "ca2d76edd242741a44fe50fed2b9ae3f4600a34854796cc85da71f15c7cff504",
+        "size": 3143
       },
       {
         "path": "src/__tests__/core/state/useHistoryStack.test.ts",
@@ -165,8 +179,8 @@
         "path": "src/__tests__/core/state/usePresetManager.test.ts",
         "origin": "tracked",
         "state": "present",
-        "digest": "142fb9994e41dbb0391f159b393865778a0356f8cbc8d8ba2f0a0bac93d3957e",
-        "size": 9762
+        "digest": "0f50221d07e35600bff498416d2a6bcdba6c18ba15a5cc2cd41d601095da04f1",
+        "size": 9782
       },
       {
         "path": "src/__tests__/core/state/useStorage.test.ts",
@@ -191,7 +205,7 @@
       },
       {
         "path": "src/__tests__/features/CreationPanel.test.tsx",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "e76ece395867d90cefa1b3d9b1b231f0af1f5bab067ae7af84980596302b06f1",
         "size": 2853
@@ -200,8 +214,8 @@
         "path": "src/__tests__/features/Header.test.tsx",
         "origin": "tracked",
         "state": "present",
-        "digest": "0b207f3a6a04d4d11a83d39c35e3c361b8390d803733146563e69379f5eb0b59",
-        "size": 4473
+        "digest": "011e47b1e87673921c981f3bf350e7381c38ec3c1cd61accd0e648a07c62c46c",
+        "size": 4438
       },
       {
         "path": "src/__tests__/features/PatternLibrary.test.tsx",
@@ -249,8 +263,8 @@
         "path": "src/__tests__/features/export/useExportManager.test.ts",
         "origin": "tracked",
         "state": "present",
-        "digest": "c5534cbea931ed3d347d8c2a16997dc43ded098f7b0bd2d3069fc5395319bdfd",
-        "size": 2956
+        "digest": "8c0786afe358d2643c71edd683334df99c93a87b207fea9bfc6c957cee9ad70f",
+        "size": 2986
       },
       {
         "path": "src/__tests__/features/standaloneHtml.test.ts",
@@ -277,15 +291,15 @@
         "path": "src/__tests__/features/workbench/WorkbenchLayout.test.tsx",
         "origin": "tracked",
         "state": "present",
-        "digest": "125a8f74651f57b4d12f7ca015bf9b86be16f961326cd1461c1ea6bafe112b09",
-        "size": 1697
+        "digest": "8bffa21cb6f37d2bcfa609bc022c8fe4548b57775eeda4bf4248096e3dedfe41",
+        "size": 1778
       },
       {
         "path": "src/__tests__/features/workbench/memoChrome.test.tsx",
         "origin": "tracked",
         "state": "present",
-        "digest": "84f06ec04a9eaf3ebaa4aff9ab4e8afee3edfcfd63c2a28279ca20bc9110b570",
-        "size": 4589
+        "digest": "8238871d7df1fdb3ed0dcbe475200a4abc4a4b42031476c762ee6f78ebd226d1",
+        "size": 4872
       },
       {
         "path": "src/__tests__/helpers.ts",
@@ -400,11 +414,18 @@
         "size": 6334
       },
       {
+        "path": "src/core/logic/imageSignature.ts",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "8bb98331aea9cc84fe2466a465917f5f47ca36d42e9eeb50bd8a92afced6d9a9",
+        "size": 2029
+      },
+      {
         "path": "src/core/logic/randomizer.ts",
         "origin": "tracked",
         "state": "present",
-        "digest": "75bd57fe44e2c1bcf640c90f3dd3d4ac29e0a2c1363f23b67288e6be31aec609",
-        "size": 8459
+        "digest": "9fd1b6606b8837d0b12c967ee522b9f6f4db6c7386871f5898f98c069eb35002",
+        "size": 11097
       },
       {
         "path": "src/core/state/defaultState.ts",
@@ -419,6 +440,13 @@
         "state": "present",
         "digest": "b0ace150889fdda6f9e0bd13fd1a29a4adbfd46d11a13c9df01a7ca1ffb6d21c",
         "size": 4148
+      },
+      {
+        "path": "src/core/state/editorStore.ts",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "779dd206a776e98a9a3fed3a87c62ab1d8366a9f646160cf5765e0c5ff3a7df8",
+        "size": 1652
       },
       {
         "path": "src/core/state/historySnapshot.ts",
@@ -459,8 +487,8 @@
         "path": "src/core/state/useAppState.ts",
         "origin": "tracked",
         "state": "present",
-        "digest": "9df7fe9e4ef36a450f8c410a80c56c64f7274977ed3fd92ba08cb080955e510d",
-        "size": 8035
+        "digest": "79f01d2c9675814efde2a5155cc39240c64101501c25866013b95818f70378b2",
+        "size": 7960
       },
       {
         "path": "src/core/state/useHistoryStack.ts",
@@ -473,8 +501,8 @@
         "path": "src/core/state/usePresetManager.ts",
         "origin": "tracked",
         "state": "present",
-        "digest": "25706db6ccc571d1319bbb889f82fb5f009b4c4809fd421ddb3a9df913433d2b",
-        "size": 10728
+        "digest": "241547d0a11cdb1b62e23c60ed4ed04ac7554cea381be872e3d4c9da52d53bd9",
+        "size": 10734
       },
       {
         "path": "src/core/state/useStorage.ts",
@@ -487,8 +515,8 @@
         "path": "src/core/state/useTextureEditor.ts",
         "origin": "tracked",
         "state": "present",
-        "digest": "4644503fcc627fedcdebf2de640f89c3dbec5554abcb109dc57a0bfc116253a8",
-        "size": 3097
+        "digest": "3bb19a213912daf153cb8643dc23d457ced9c4d3bcc94ed7d88b83849f8a467d",
+        "size": 2786
       },
       {
         "path": "src/core/state/useToastManager.ts",
@@ -519,25 +547,11 @@
         "size": 40214
       },
       {
-        "path": "src/features/controls-panel/Controls.tsx",
-        "origin": "tracked",
-        "state": "missing",
-        "digest": null,
-        "size": 0
-      },
-      {
         "path": "src/features/controls-panel/CreationPanel.tsx",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "9c7a1ccff4ca75a3186a38a3343fcb1cb335b9b88c5c1b4ee7ad23fbe3cf8e38",
         "size": 18345
-      },
-      {
-        "path": "src/features/controls-panel/RightControls.tsx",
-        "origin": "tracked",
-        "state": "missing",
-        "digest": null,
-        "size": 0
       },
       {
         "path": "src/features/controls-panel/components/ColorPanel.tsx",
@@ -618,7 +632,7 @@
       },
       {
         "path": "src/features/controls-panel/components/SceneFxPanel.tsx",
-        "origin": "untracked",
+        "origin": "tracked",
         "state": "present",
         "digest": "5cd5bcddf4e31eeadbe5ee1a5b33ffa94ef39e4138ddbdc2d7bc6909c9c7c033",
         "size": 11585
@@ -725,15 +739,29 @@
         "path": "src/features/export/useExportManager.ts",
         "origin": "tracked",
         "state": "present",
-        "digest": "e837828901a5a222098661ea3722246b8af568b6aea71a5a0721f12e6297334b",
-        "size": 5066
+        "digest": "d7c70f0c9214d144c661abea4cb403bcc343bbbddcaf161a6cae309fdafacade",
+        "size": 5127
       },
       {
         "path": "src/features/genetics/VariationsModal.tsx",
+        "origin": "tracked",
+        "state": "present",
+        "digest": "92ae72d68422954a250f9cd95693533969657848ee2cba8440adf15deab86f22",
+        "size": 7805
+      },
+      {
+        "path": "src/features/genetics/renderPreview.ts",
         "origin": "untracked",
         "state": "present",
-        "digest": "17f7273e27bb95d8f4e5578da692e5fa63e5ddaaa3ed263e401676c96a183478",
-        "size": 6885
+        "digest": "d0dcad9facbcdc34c601ab5c4dd5ebd842bd9fc4a1ae4953af557651393206c1",
+        "size": 1211
+      },
+      {
+        "path": "src/features/genetics/useSmartRandomize.ts",
+        "origin": "untracked",
+        "state": "present",
+        "digest": "ccec84c61ea76938096cb247898f75db9a718017f92dc12219747c07d3794bef",
+        "size": 1637
       },
       {
         "path": "src/features/settings-modal/SettingsModal.tsx",
@@ -851,8 +879,8 @@
         "path": "src/features/ui/Header.tsx",
         "origin": "tracked",
         "state": "present",
-        "digest": "35966f3ce834ee3ab663ba98510a14c645cc979dc465945ec42c8e092478b0c2",
-        "size": 9089
+        "digest": "b83f4c8e4173dd6cd7ba1eaddeaeecb580fff853a3b193cdb2a2ea2989ea9353",
+        "size": 9316
       },
       {
         "path": "src/features/ui/ShortcutsModal.tsx",
@@ -865,8 +893,8 @@
         "path": "src/features/workbench/WorkbenchLayout.tsx",
         "origin": "tracked",
         "state": "present",
-        "digest": "43ef0107a884fe09a22a628ffbd841371251defa6b23fd83ad940cb4aa04b39c",
-        "size": 4894
+        "digest": "b1c162a755feec63d3d0c8b266d76308928eb50d2a6692e62ef9d177201b89da",
+        "size": 5674
       },
       {
         "path": "src/lib/glsl/chunks/lighting.ts",
@@ -1282,12 +1310,12 @@
         "size": 1022
       }
     ],
-    "digest": "e80e6ae31d2fb1419f4ea837a36768ef3e3f8a78b39fd46107a483ba35765d54"
+    "digest": "09a648166c0dbd8d03018e61400553524c07035fd87ee73de848cd79e3b35309"
   },
-  "source_digest": "7ad6ff8ae40cae7b9066d64c07c101720268d0364879d90cea2a250e0ae345a0",
+  "source_digest": "bff9319a9ee737dda5f7d210dd902c16041c9a405c7358aa867eab582c4c86ef",
   "artifact_hashes": {
-    "codemap.json": "98b0fe30abc43d16c60f294a079e9b7647a1e89fc8fb2c556efcd82afc77140a",
-    "codemap.md": "9bf57ee9beacf69188f457b9a26bb10fcaed88bd9c641eb83b8b1c2962a5324b",
-    "codemap.html": "e9041e42c0bfc07bd84c24f70cbeef0ba4d53f57d23ef01ded4404343e7179a6"
+    "codemap.json": "6d0b5d12d0026e9e38f5ab41caf52c56788958b920b07c8ca3055ee754403c76",
+    "codemap.md": "f59d9eee5fdf6ab64f448ca278987a60506549fcbc302aa2fb54de2c465bc733",
+    "codemap.html": "72b23f2c69b39e3a41cfbfde776c1f67e9cc4a3e77225785fa4164d3b7d607be"
   }
 }

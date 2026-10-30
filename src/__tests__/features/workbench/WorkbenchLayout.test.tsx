@@ -1,12 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { WorkbenchLayout } from "@/features/workbench/WorkbenchLayout";
+import { createEditorStore } from "@/core/state/editorStore";
 import { mockAppState, mockHeaderActions, mockHistory } from "@/__tests__/helpers";
 
 const renderLayout = (overrides: Partial<React.ComponentProps<typeof WorkbenchLayout>> = {}) =>
   render(
     <WorkbenchLayout
-      state={mockAppState()}
+      store={createEditorStore(mockAppState())}
       userPresets={[]}
       actions={mockHeaderActions() as never}
       history={mockHistory()}

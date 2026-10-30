@@ -23,17 +23,17 @@ const exportTaskLoaders = {
 } satisfies Record<string, ExportTaskLoader>;
 
 export function useExportManager(
-  state: AppState,
+  getState: () => AppState,
   { onSuccess, onError }: UseExportManagerProps = {},
 ) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [activeTaskName, setActiveTaskName] = useState<string | null>(null);
   const activeTaskRef = useRef(false);
-  const stateRef = useRef(state);
+  const getStateRef = useRef(getState);
   const onSuccessRef = useRef(onSuccess);
   const onErrorRef = useRef(onError);
-  stateRef.current = state;
+  getStateRef.current = getState;
   onSuccessRef.current = onSuccess;
   onErrorRef.current = onError;
 
@@ -43,7 +43,7 @@ export function useExportManager(
         onErrorRef.current?.("An export is already in progress");
         return;
       }
-      const snapshot = stateRef.current;
+      const snapshot = getStateRef.current();
       activeTaskRef.current = true;
       setIsGenerating(true);
       setActiveTaskName(taskName);
@@ -70,7 +70,7 @@ export function useExportManager(
 
   const generateHighResImage = useCallback(
     async (overrideViewMode?: ViewMode) => {
-      const snapshot = stateRef.current;
+      const snapshot = getStateRef.current();
       const mode = overrideViewMode !== undefined ? overrideViewMode : snapshot.viewMode;
       const format = snapshot.settings.exportFormat;
       const ext = format === "jpeg" ? "jpg" : format;
@@ -89,7 +89,7 @@ export function useExportManager(
     () =>
       runExportTask(
         "Sprite Sheet",
-        `spritesheet_${stateRef.current.textureType.toLowerCase().replace(/\s/g, "_")}.png`,
+        `spritesheet_${getStateRef.current().textureType.toLowerCase().replace(/\s/g, "_")}.png`,
         exportTaskLoaders.sprite,
       ),
     [runExportTask],
@@ -99,7 +99,7 @@ export function useExportManager(
     () =>
       runExportTask(
         "GIF",
-        `anim_${stateRef.current.textureType.toLowerCase().replace(/\s/g, "_")}.gif`,
+        `anim_${getStateRef.current().textureType.toLowerCase().replace(/\s/g, "_")}.gif`,
         exportTaskLoaders.gif,
       ),
     [runExportTask],
@@ -109,7 +109,7 @@ export function useExportManager(
     () =>
       runExportTask(
         "Video",
-        `video_${stateRef.current.textureType.toLowerCase().replace(/\s/g, "_")}.webm`,
+        `video_${getStateRef.current().textureType.toLowerCase().replace(/\s/g, "_")}.webm`,
         exportTaskLoaders.video,
       ),
     [runExportTask],
@@ -119,7 +119,7 @@ export function useExportManager(
     () =>
       runExportTask(
         "Texture Pack",
-        `TexturePack_${stateRef.current.textureType.replace(/\s/g, "_")}.zip`,
+        `TexturePack_${getStateRef.current().textureType.replace(/\s/g, "_")}.zip`,
         exportTaskLoaders.zip,
       ),
     [runExportTask],
@@ -129,7 +129,7 @@ export function useExportManager(
     () =>
       runExportTask(
         "Legacy HTML",
-        `legacy_shader_${stateRef.current.textureType.replace(/\s/g, "_")}.html`,
+        `legacy_shader_${getStateRef.current().textureType.replace(/\s/g, "_")}.html`,
         exportTaskLoaders.html,
       ),
     [runExportTask],
@@ -139,7 +139,7 @@ export function useExportManager(
     () =>
       runExportTask(
         "GLB",
-        `model_${stateRef.current.textureType.replace(/\s/g, "_")}.glb`,
+        `model_${getStateRef.current().textureType.replace(/\s/g, "_")}.glb`,
         exportTaskLoaders.glb,
       ),
     [runExportTask],

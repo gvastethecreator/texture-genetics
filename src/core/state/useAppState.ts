@@ -1,4 +1,5 @@
-import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createEditorStore } from "./editorStore";
 import { AppState, TextureType, AnimationConfig, ViewMode, GeometryType } from "../types/types";
 import { DEFAULTS } from "../constants";
 import { useStorage, sanitizeValue } from "./useStorage";
@@ -6,7 +7,6 @@ import { createDefaultAppState } from "./defaultState";
 import { mergeEditorDocument } from "./mergeEditorDocument";
 import { sanitizeNestedAssets, sanitizeStateAssets } from "./sanitizeAssets";
 import {
-  generateSmartRandomState,
   generateHarmoniousPalette,
   generateRandomParams,
   catalogTextureTypes,
@@ -30,11 +30,10 @@ export const useAppState = (props: {
   onStateChangeForHistory: (s: AppState) => void;
   onStorageWarning?: (message: string) => void;
 }) => {
-  const [state, setState] = useState<AppState>(INITIAL_STATE);
-  const stateRef = useRef(state);
+  const [store] = useState(() => createEditorStore(INITIAL_STATE));
+  const setState = store.set;
   const onHistoryRef = useRef(props.onStateChangeForHistory);
   const onStorageWarningRef = useRef(props.onStorageWarning);
-  stateRef.current = state;
   onHistoryRef.current = props.onStateChangeForHistory;
   onStorageWarningRef.current = props.onStorageWarning;
 
@@ -71,15 +70,23 @@ export const useAppState = (props: {
 
   // Auto-Save
   useEffect(() => {
-    const timer = setTimeout(() => saveState(state), 1000);
-    return () => clearTimeout(timer);
-  }, [state, isInitialized, saveState]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => saveState(store.get()), 1000);
+    };
+    schedule();
+    const unsubscribe = store.subscribe(schedule);
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
+  }, [store, isInitialized, saveState]);
 
   // --- ACTIONS ---
 
   // Discrete document edits land as one history entry holding the new document.
   const applyCommitted = useCallback((next: AppState) => {
-    stateRef.current = next;
     setState(next);
     onHistoryRef.current(next);
   }, []);
@@ -136,43 +143,34 @@ export const useAppState = (props: {
   }, []);
 
   const selectTexture = useCallback(
-    (type: TextureType) => applyCommitted({ ...stateRef.current, textureType: type }),
+    (type: TextureType) => applyCommitted({ ...store.get(), textureType: type }),
     [applyCommitted],
   );
-
-  const randomize = useCallback(() => {
-    const prev = stateRef.current;
-    applyCommitted({
-      ...generateSmartRandomState(prev),
-      camera: prev.camera,
-      ...sessionUiFrom(prev),
-    });
-  }, [applyCommitted]);
 
   /** Adopt a variation generated from the current document (genetics picker). */
   const adoptVariant = useCallback(
     (variant: AppState) => {
-      const prev = stateRef.current;
+      const prev = store.get();
       applyCommitted({ ...variant, camera: prev.camera, ...sessionUiFrom(prev) });
     },
     [applyCommitted],
   );
 
   const randomizeParams = useCallback(() => {
-    const prev = stateRef.current;
+    const prev = store.get();
     applyCommitted({ ...prev, params: { ...prev.params, ...generateRandomParams() } });
-  }, [applyCommitted]);
+  }, [applyCommitted, store]);
 
   const randomizePalette = useCallback(() => {
-    const prev = stateRef.current;
+    const prev = store.get();
     applyCommitted({ ...prev, params: { ...prev.params, palette: generateHarmoniousPalette() } });
-  }, [applyCommitted]);
+  }, [applyCommitted, store]);
 
   const randomizePatternSelection = useCallback(() => {
     const validTypes = catalogTextureTypes();
     const randomType = validTypes[Math.floor(Math.random() * validTypes.length)];
-    applyCommitted({ ...stateRef.current, textureType: randomType });
-  }, [applyCommitted]);
+    applyCommitted({ ...store.get(), textureType: randomType });
+  }, [applyCommitted, store]);
 
   const loadPreset = useCallback(
     (presetState: Partial<AppState>) => {
@@ -196,7 +194,7 @@ export const useAppState = (props: {
         }
       }
 
-      const prev = stateRef.current;
+      const prev = store.get();
       const merged = mergeEditorDocument(INITIAL_STATE, cleanPreset, {
         preserveSessionUi: false,
       });
@@ -214,9 +212,9 @@ export const useAppState = (props: {
   );
 
   const resetState = useCallback(() => {
-    const prev = stateRef.current;
+    const prev = store.get();
     applyCommitted({ ...INITIAL_STATE, settings: prev.settings, camera: prev.camera });
-  }, [applyCommitted]);
+  }, [applyCommitted, store]);
 
   const actions = useMemo(
     () => ({
@@ -226,7 +224,6 @@ export const useAppState = (props: {
       updateParams,
       updateParamAnimation,
       selectTexture,
-      randomize,
       adoptVariant,
       randomizeParams,
       randomizePalette,
@@ -241,7 +238,6 @@ export const useAppState = (props: {
       updateParams,
       updateParamAnimation,
       selectTexture,
-      randomize,
       adoptVariant,
       randomizeParams,
       randomizePalette,
@@ -252,7 +248,7 @@ export const useAppState = (props: {
   );
 
   return {
-    state,
+    store,
     actions,
   };
 };

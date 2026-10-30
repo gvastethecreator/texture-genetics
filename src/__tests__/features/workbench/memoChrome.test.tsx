@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useMemo } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useTextureEditor } from "@/core/state/useTextureEditor";
+import { useEditorState } from "@/core/state/editorStore";
 import { useExportManager } from "@/features/export/useExportManager";
 import { ExportPanel } from "@/features/controls-panel/components/ExportPanel";
 import { Header } from "@/features/ui/Header";
@@ -53,17 +55,22 @@ describe("Header and ExportPanel memo path", () => {
 
     function Harness() {
       const editor = useTextureEditor();
-      const exported = useExportManager(editor.state, {});
+      const state = useEditorState(editor.store);
+      const headerActions = useMemo(
+        () => ({ ...editor.actions, randomize: noop }),
+        [editor.actions],
+      );
+      const exported = useExportManager(editor.store.get, {});
       api.updateParams = (partial) => editor.actions.updateParams(partial);
       api.commit = editor.history.commit;
-      api.scale = () => editor.state.params.scale;
+      api.scale = () => editor.store.get().params.scale;
 
       return (
         <>
           <Header
-            state={editor.state}
+            gridOverlay={state.gridOverlay}
             userPresets={editor.userPresets}
-            actions={editor.actions}
+            actions={headerActions}
             history={editor.history}
             toggleLeftPanel={toggleLeftPanel}
             leftPanelOpen={false}
@@ -71,7 +78,7 @@ describe("Header and ExportPanel memo path", () => {
             onExport={noop}
           />
           <ExportPanel
-            state={editor.state}
+            state={state}
             updateStateGroup={editor.actions.patchGroup}
             onSpriteSheet={exported.generateSpriteSheet}
             onGifExport={exported.generateGif}

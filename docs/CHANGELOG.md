@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-10-30 — Evolve diversity and render isolation
+
+- Evolve mutates 2–4 gene groups per child (pattern, parameters, palette, warp, material), with at least one visible group. It rejects flat children and near-duplicates by perceptual distance between thumbnails. The strength slider maps 0–100% to a drift that is always visible.
+- Randomize renders a small probe and re-rolls flat results.
+- The editor document moved to an external store, so the app shell no longer re-renders on every slider tick.
+- README screenshots now show the guided flow.
+
 ## 2026-10-30 — guided creation flow and audit
 
 - Replaced the two side columns and their tabs with one left panel of six ordered stages and a step indicator. Export is always one click away in the top bar.

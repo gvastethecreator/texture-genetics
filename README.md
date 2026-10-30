@@ -25,11 +25,11 @@ textures without a desktop DCC tool.
 
 These captures come from the production build running its real WebGL texture pipeline. They show active controls, presets, and responsive behavior rather than presentation mockups.
 
-| Texture workbench | Rusted Metal preset |
+| Guided workbench | Evolve variations |
 | --- | --- |
-| ![Texture Genetics workbench with a live procedural texture and editing panels](docs/assets/screenshots/texture-workbench.png) | ![Rusted Metal preset with Grunge controls and export panel](docs/assets/screenshots/rusted-metal-preset.png) |
-| **Global settings** | **Mobile workbench** |
-| ![Global settings dialog for renderer quality and export format](docs/assets/screenshots/global-settings.png) | ![Caribbean Pool preset running in the responsive mobile workbench](docs/assets/screenshots/mobile-workbench.png) |
+| ![Shape stage of the guided creation panel with a Molten Rock texture on a cube](docs/assets/screenshots/texture-workbench.png) | ![Evolve dialog with eight distinct mutations of the current texture](docs/assets/screenshots/evolve-variations.png) |
+| **Export stage** | **Mobile workbench** |
+| ![Export stage with resolution, format, map downloads and animation exports](docs/assets/screenshots/export-stage.png) | ![Creation panel open as a drawer on a 390 px wide screen](docs/assets/screenshots/mobile-workbench.png) |
 
 ## What it does
 
