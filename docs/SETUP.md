@@ -18,7 +18,7 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-Development server: `http://localhost:3000`.
+Development server: `http://localhost:20444`.
 
 Use `pnpm install --no-frozen-lockfile` only when intentionally changing
 dependencies. Commit `package.json` and `pnpm-lock.yaml` together.
@@ -33,7 +33,7 @@ pnpm run preview
 ```
 
 `build` writes `dist/`, validates entry/Three.js/initial JavaScript budgets, and
-confirms heavy exporters remain deferred. `preview` serves the built app on port 3000.
+confirms heavy exporters remain deferred. `preview` serves the built app on port 20445.
 
 ## Generated files
 

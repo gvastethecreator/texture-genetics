@@ -53,7 +53,7 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:20444`.
 
 ## Main commands
 
