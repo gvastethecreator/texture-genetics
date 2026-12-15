@@ -55,6 +55,5 @@ src/
 - Keep GLSL in `.glsl` files, not inline strings
 
 - Tests live in `src/__tests__/`. jsdom does not compile shaders or run WebGL. Exercise renderer, shader, layout, and export paths in a real browser.
-- Do not hand-edit `docs/codemap/` artifacts. Read `docs/codemap/codemap.md` first. Refresh with maintain-code-map.
 
 GitHub Issues hold live ticket state. Local mirrors live under `.scratch/`.

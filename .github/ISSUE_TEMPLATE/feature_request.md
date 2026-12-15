@@ -21,7 +21,6 @@ classic effect (Perlin, voronoi, GLSL textbook, etc.), name the source.
 - [ ] Behavior B
 - [ ] Updated test in `src/__tests__/data/patternManifest.test.ts` if a new
       `TextureType` is added.
-- [ ] Refreshed `docs/codemap/` with maintain-code-map if it changes the shader pipeline.
 
 ## Out of scope
 
